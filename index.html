@@ -45,6 +45,8 @@
   .del-custom { border:1px solid var(--line); background:#fff; border-radius:6px; font-size:12px; padding:2px 8px; cursor:pointer; margin-left:8px; }
   .favbtn { border:1px solid var(--line); background:#fff; color:#999; border-radius:16px; padding:2px 12px; font-size:15px; cursor:pointer; margin-left:8px; vertical-align:middle; }
   .favbtn.fav { color:#e0245e; border-color:#e0245e; background:#fdeef2; }
+  .rpsteps summary { cursor:pointer; color:#222; margin-top:8px; font-size:14px; }
+  .rpsteps .steps { border-top:1px dashed var(--line); margin-top:8px; padding-top:8px; }
   footer { margin-top:24px; font-size:11px; color:#aaa; text-align:center; }
   body { padding-bottom:76px; }
   #bottombar { position:fixed; left:0; right:0; bottom:0; max-width:520px; margin:0 auto; background:#fff; border-top:1px solid var(--line); display:flex; gap:8px; padding:10px 14px; z-index:40; }
@@ -1566,7 +1568,9 @@ if (typeof document !== "undefined" && document.getElementById) {
         ? list.map(function (r) {
             return '<div class="rpitem"><b>' + r.name + '</b>' + favBtnHtml(r.name) +
               '<span class="tip">需要：' + reqOf(r).join("、") + '</span>' +
-              '<span class="qwrap">' + dishControlsHtml(r.name) + '</span></div>';
+              '<span class="qwrap">' + dishControlsHtml(r.name) + '</span>' +
+              '<details class="rpsteps"><summary>▾ 点开看做法 / 教程</summary>' +
+              rpStepsHtml(r) + '</details></div>';
           }).join("")
         : '<div class="tip">没有匹配的菜谱</div>';
     }
@@ -1608,6 +1612,31 @@ if (typeof document !== "undefined" && document.getElementById) {
     return '<div class="rpitem"><b>' + r.name + "</b>" + favBtnHtml(r.name) +
       '<span class="tip">需要：' + reqOf(r).join("、") + "</span>" +
       '<span class="qwrap">' + dishControlsHtml(r.name) + "</span></div>";
+  }
+  function rpStepsHtml(r) {
+    var v = "";
+    if (r.video && r.video.u) {
+      v += '<div class="tip" style="margin-top:6px">📺 <a href="' + r.video.u +
+        '" target="_blank">看教程视频（' + (r.video.p === "bili" ? "B 站" : "抖音") + '）</a></div>';
+    }
+    (r.alts || []).forEach(function (a) {
+      if (a && a.u) {
+        v += '<div class="tip" style="margin-top:6px">📺 <a href="' + a.u +
+          '" target="_blank">' + (a.label || "换一种做法") + '教程</a></div>';
+      }
+    });
+    if (r.steps && r.steps.length) {
+      v += '<div class="steps show">' + r.steps.map(function (st, i) {
+        return (i + 1) + ". " + st; }).join("<br>") + '</div>';
+    }
+    (r.alts || []).forEach(function (a, ai) {
+      if (a && a.steps && a.steps.length) {
+        v += '<div class="steps show" style="color:#3456a8"><b>' +
+          (a.label || ("做法" + (ai + 2))) + '</b><br>' +
+          a.steps.map(function (st, i) { return (i + 1) + ". " + st; }).join("<br>") + '</div>';
+      }
+    });
+    return v;
   }
   function renderFavsPanel() {
     var all = allRecipes(STORE);
