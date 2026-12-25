@@ -22,7 +22,7 @@ const els = {};
 ["input", "result", "chips", "search", "clear", "lucky",
  "my-name", "my-ing", "my-steps", "my-save",
  "panel", "panel-title", "panel-body", "panel-close",
- "btn-ingredients", "btn-allrecipes", "rp-filter", "rp-list",
+ "btn-ingredients", "btn-allrecipes", "btn-favs", "rp-filter", "rp-list",
  "btn-menu", "menu-sel-date", "menu-sel-today", "menu-add-date", "menu-add-meal", "menu-recipe", "menu-addbtn",
  "menu-shop", "menu-clear", "shopsel-0", "shopsel-1", "shop-go",
  "plan-date", "plan-meal", "plan-create",
@@ -195,6 +195,23 @@ check("删除这顿后计划消失", els["panel-body"].innerHTML.indexOf('id="pl
 els["btn-allrecipes"].onclick();
 check("全部菜谱里有加菜控件", els["rp-list"].innerHTML.indexOf('class="addmenu"') >= 0 ||
   els["rp-list"].innerHTML.indexOf("qminus") >= 0, "");
+
+// ===== 收藏（v0.10.0）=====
+els["btn-favs"].onclick();
+check("收藏空面板给提示", els["panel-body"].innerHTML.indexOf("还没有收藏") >= 0,
+  els["panel-body"].innerHTML.slice(0, 120));
+sandbox.toggleFav("麻婆豆腐");
+els["btn-favs"].onclick();
+check("收藏后面板列出该菜", els["panel-body"].innerHTML.indexOf("麻婆豆腐") >= 0 &&
+  els["panel-body"].innerHTML.indexOf('class="favbtn fav"') >= 0,
+  els["panel-body"].innerHTML.slice(0, 160));
+check("面板标题带数量", (els["panel-title"].textContent || "").indexOf("收藏（1 道）") >= 0,
+  els["panel-title"].textContent);
+check("收藏写入本机存储", (JSON.parse(storeData["favs_v1"] || "{}"))["麻婆豆腐"] === 1);
+sandbox.toggleFav("麻婆豆腐");
+els["btn-favs"].onclick();
+check("取消收藏后面板回空", els["panel-body"].innerHTML.indexOf("还没有收藏") >= 0,
+  els["panel-body"].innerHTML.slice(0, 120));
 
 console.log("\n结果: " + pass + " 通过, " + fail + " 失败");
 process.exit(fail ? 1 : 0);

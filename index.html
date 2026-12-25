@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>今天吃什么 · 食材找菜 v0.9.6</title>
+<title>厨宝 · 食材找菜 v0.10.0</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#faf9f6">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>if (typeof window !== "undefined" && window.navigator && "serviceWorker" in window.navigator) { window.navigator.serviceWorker.register("sw.js"); }</script>
 <style>
   :root { --ok:#1a7f37; --warn:#b35900; --miss:#c0392b; --line:#e3e2df; }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -38,6 +43,8 @@
   .empty { color:#888; font-size:14px; padding:8px 2px; }
   .mine-form label { display:block; font-size:13px; color:#555; margin-top:10px; }
   .del-custom { border:1px solid var(--line); background:#fff; border-radius:6px; font-size:12px; padding:2px 8px; cursor:pointer; margin-left:8px; }
+  .favbtn { border:1px solid var(--line); background:#fff; color:#999; border-radius:16px; padding:2px 12px; font-size:15px; cursor:pointer; margin-left:8px; vertical-align:middle; }
+  .favbtn.fav { color:#e0245e; border-color:#e0245e; background:#fdeef2; }
   footer { margin-top:24px; font-size:11px; color:#aaa; text-align:center; }
   body { padding-bottom:76px; }
   #bottombar { position:fixed; left:0; right:0; bottom:0; max-width:520px; margin:0 auto; background:#fff; border-top:1px solid var(--line); display:flex; gap:8px; padding:10px 14px; z-index:40; }
@@ -113,8 +120,8 @@ if (typeof window !== "undefined" && window.addEventListener) {
   });
 }
 </script>
-<h1>今天吃什么</h1>
-<div class="sub">输入你手头有的食材，按 R0–R6 规则找菜 · v0.9.6</div>
+<h1>厨宝</h1>
+<div class="sub">输入你手头有的食材，按 R0–R6 规则找菜 · v0.10.0</div>
 <div id="pending-bar" class="pending-bar" style="display:none"></div>
 
 <div class="box">
@@ -137,6 +144,7 @@ if (typeof window !== "undefined" && window.addEventListener) {
 <div id="bottombar">
   <button id="btn-ingredients">🧺 食材库</button>
   <button id="btn-allrecipes">📖 全部菜谱</button>
+  <button id="btn-favs">♥ 收藏</button>
   <button id="btn-menu">📅 菜单</button>
 </div>
 
@@ -155,7 +163,7 @@ if (typeof window !== "undefined" && window.addEventListener) {
   </div>
 </details>
 
-<footer>v0.9.6 · 规则出处见 学习/产品规则.md</footer>
+<footer>v0.10.0 · 规则出处见 学习/产品规则.md</footer>
 
 <script>
 "use strict";
@@ -1234,6 +1242,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       var rest = res.matches.slice(8);
       shown.forEach(function (x) {
         html += '<div class="card"><div class="cardhead"><div class="name">' + x.r.name + missLine(x) + '</div>' +
+          favBtnHtml(x.r.name) +
           '<span class="qwrap">' + dishControlsHtml(x.r.name) + '</span></div>' +
           '<div class="usedline">用得上你这些：' + reqOf(x.r).filter(function (r) { return items.indexOf(r) >= 0; }).join("、") + '</div>' +
           (x.optional.length ? '<div class="optline">可选加：' + x.optional.join("、") +
@@ -1345,12 +1354,28 @@ if (typeof document !== "undefined" && document.getElementById) {
     if ($panel && $panel.className === "open") {
       var tt = $panelTitle.textContent || "";
       if (tt.indexOf("全部菜谱") === 0) renderAllPanel();
+      else if (tt.indexOf("收藏") === 0) renderFavsPanel();
       else if (tt.indexOf("我的菜单") === 0) renderMenuPanel();
     }
   }
   // 搜索结果卡片的＋、全部菜谱里的＋菜单、数量加减、以及选择器里的加/✕，统一在这里处理
   function handlePickClick(t) {
     if (!t || !t.className) return false;
+    var favNm = t.getAttribute ? t.getAttribute("data-fav") : null;
+    if (favNm) {
+      var nowFav = toggleFav(favNm);
+      var favBtns = document.querySelectorAll('.favbtn[data-fav="' + favNm + '"]');
+      for (var bi = 0; favBtns.length > bi; bi++) {
+        favBtns[bi].className = "favbtn" + (nowFav ? " fav" : "");
+        favBtns[bi].textContent = nowFav ? "♥" : "♡";
+        favBtns[bi].title = nowFav ? "取消收藏" : "收藏";
+      }
+      if ($panel && $panel.className === "open" &&
+          ($panelTitle.textContent || "").indexOf("收藏") === 0 && !nowFav) {
+        renderFavsPanel();
+      }
+      return true;
+    }
     if (t.className === "qminus" || t.className === "qplus") {
       changeQty(STORE, t.getAttribute("data-n"), t.getAttribute("data-d"),
         t.getAttribute("data-m"), t.className === "qplus" ? 1 : -1);
@@ -1539,7 +1564,8 @@ if (typeof document !== "undefined" && document.getElementById) {
       });
       document.getElementById("rp-list").innerHTML = list.length
         ? list.map(function (r) {
-            return '<div class="rpitem"><b>' + r.name + '</b><span class="tip">需要：' + reqOf(r).join("、") + '</span>' +
+            return '<div class="rpitem"><b>' + r.name + '</b>' + favBtnHtml(r.name) +
+              '<span class="tip">需要：' + reqOf(r).join("、") + '</span>' +
               '<span class="qwrap">' + dishControlsHtml(r.name) + '</span></div>';
           }).join("")
         : '<div class="tip">没有匹配的菜谱</div>';
@@ -1548,6 +1574,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     fill();
   }
   document.getElementById("btn-allrecipes").onclick = function () { renderAllPanel(); };
+  document.getElementById("btn-favs").onclick = function () { renderFavsPanel(); };
   // ===== 菜单面板（默认显示当前时间该吃的那顿；其他日期/餐段列在后面；购物清单可选范围）=====
   var MEALS = [["breakfast", "早餐"], ["lunch", "午餐"], ["dinner", "晚餐"]];
   var menuOpenPlan = null;
@@ -1557,6 +1584,41 @@ if (typeof document !== "undefined" && document.getElementById) {
     return m;
   }
   // 每道菜的控制区：没进菜单→＋按钮；进过→按"哪顿"各出一行 − 数量 ＋
+  // ===== 收藏（本机心形，与小程序 social.js 同口径）=====
+  var FAV_KEY = "favs_v1";
+  function favAll() {
+    var raw = STORE ? STORE.getItem(FAV_KEY) : null;
+    if (!raw) return {};
+    try { var v = JSON.parse(raw); return (v && typeof v === "object") ? v : {}; } catch (e) { return {}; }
+  }
+  function isFav(nm) { return !!favAll()[nm]; }
+  function toggleFav(nm) {
+    var all = favAll(); var fav = !all[nm];
+    if (fav) all[nm] = 1; else delete all[nm];
+    if (STORE) STORE.setItem(FAV_KEY, JSON.stringify(all));
+    return fav;
+  }
+  function favList() { return Object.keys(favAll()); }
+  function favBtnHtml(nm) {
+    var f = isFav(nm);
+    return '<button class="favbtn' + (f ? " fav" : "") + '" data-fav="' + nm + '" title="' +
+      (f ? "取消收藏" : "收藏") + '">' + (f ? "♥" : "♡") + "</button>";
+  }
+  function favCardHtml(r) {
+    return '<div class="rpitem"><b>' + r.name + "</b>" + favBtnHtml(r.name) +
+      '<span class="tip">需要：' + reqOf(r).join("、") + "</span>" +
+      '<span class="qwrap">' + dishControlsHtml(r.name) + "</span></div>";
+  }
+  function renderFavsPanel() {
+    var all = allRecipes(STORE);
+    var byName = {};
+    all.forEach(function (r) { if (!byName[r.name]) byName[r.name] = r; });
+    var names = favList().filter(function (nm) { return !!byName[nm]; });
+    var html = names.length
+      ? names.map(function (nm) { return favCardHtml(byName[nm]); }).join("")
+      : '<div class="tip">还没有收藏。在搜索结果或全部菜谱里点 ♡ 收藏。</div>';
+    openPanel("收藏（" + names.length + " 道）", html);
+  }
   function dishControlsHtml(nm) {
     var entries = loadMenu(STORE).filter(function (it) { return it.recipe === nm; });
     if (!entries.length) {
