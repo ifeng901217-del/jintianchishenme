@@ -208,6 +208,7 @@ check("收藏后面板列出该菜", els["panel-body"].innerHTML.indexOf("麻婆
 check("面板标题带数量", (els["panel-title"].textContent || "").indexOf("收藏（1 道）") >= 0,
   els["panel-title"].textContent);
 check("收藏写入本机存储", (JSON.parse(storeData["favs_v1"] || "{}"))["麻婆豆腐"] === 1);
+check("收藏面板含做法/教程入口", els["panel-body"].innerHTML.indexOf("点开看做法") >= 0, "");
 sandbox.toggleFav("麻婆豆腐");
 els["btn-favs"].onclick();
 check("取消收藏后面板回空", els["panel-body"].innerHTML.indexOf("还没有收藏") >= 0,

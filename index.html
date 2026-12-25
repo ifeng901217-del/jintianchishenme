@@ -1611,7 +1611,9 @@ if (typeof document !== "undefined" && document.getElementById) {
   function favCardHtml(r) {
     return '<div class="rpitem"><b>' + r.name + "</b>" + favBtnHtml(r.name) +
       '<span class="tip">需要：' + reqOf(r).join("、") + "</span>" +
-      '<span class="qwrap">' + dishControlsHtml(r.name) + "</span></div>";
+      '<span class="qwrap">' + dishControlsHtml(r.name) + "</span>" +
+      '<details class="rpsteps"><summary>▾ 点开看做法 / 教程</summary>' +
+      rpStepsHtml(r) + "</details></div>";
   }
   function rpStepsHtml(r) {
     var v = "";
