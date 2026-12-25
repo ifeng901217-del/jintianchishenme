@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>厨宝 · 食材找菜 v0.10.0</title>
+<title>厨宝 · 食材找菜 v0.11.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#faf9f6">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -105,6 +105,30 @@
   .menuings { margin-top:6px; display:flex; flex-wrap:wrap; gap:4px; }
   .ingtag { background:#f2f1ec; border-radius:6px; padding:2px 8px; font-size:12px; }
   .ingtag.opt { background:#e6f4ea; color:#1a7f37; }
+  /* ===== v0.11.0 视觉升级：天蓝主色 ===== */
+  :root { --brand:#58a6d8; --brand-dark:#3c8ab8; --brand-tint:#e8f4fb; }
+  body { background:#f4f8fb; color:#2a3440; }
+  h1 { display:flex; align-items:center; gap:10px; font-size:26px; letter-spacing:1px; }
+  h1 .logo { width:34px; height:30px; border-radius:8px; }
+  .sub { color:#7a8699; }
+  .box { background:#fff; border:none; border-radius:16px; box-shadow:0 2px 12px rgba(60,90,120,.08); padding:16px; }
+  textarea { border:1px solid #d7e3ec; border-radius:12px; background:#fbfdfe; }
+  .chip { border:1px solid #d7e3ec; border-radius:999px; background:#fff; color:#4a5568; transition:all .15s; }
+  .chip.on { background:var(--brand-tint); border-color:var(--brand); color:var(--brand-dark); font-weight:600; }
+  button.main { background:var(--brand); border-radius:12px; font-weight:600; box-shadow:0 2px 8px rgba(88,166,216,.35); }
+  button.main:active { background:var(--brand-dark); }
+  button.ghost { border:1px solid var(--brand); color:var(--brand-dark); border-radius:12px; background:#fff; }
+  .card { background:#fff; border:none; border-radius:16px; box-shadow:0 2px 12px rgba(60,90,120,.08); }
+  .card .name { color:#1f2d3d; }
+  .badge.ok { background:var(--brand-tint); color:var(--brand-dark); }
+  .badge.mine { background:#efe9fb; color:#6b4fc9; }
+  .steps-toggle { color:var(--brand-dark); }
+  .rpitem, .rpitem { background:#fff; border:none; border-radius:14px; box-shadow:0 1px 8px rgba(60,90,120,.07); }
+  .ingtag { background:var(--brand-tint); color:var(--brand-dark); border-radius:999px; }
+  #bottombar { background:rgba(255,255,255,.92); backdrop-filter:blur(8px); border-top:1px solid #e3edf4; box-shadow:0 -2px 12px rgba(60,90,120,.06); }
+  #bottombar button { border-radius:10px; border:1px solid #d7e3ec; }
+  #bottombar button:active { background:var(--brand-tint); }
+  footer { color:#9aa7b8; }
 </style>
 </head>
 <body>
@@ -122,8 +146,8 @@ if (typeof window !== "undefined" && window.addEventListener) {
   });
 }
 </script>
-<h1>厨宝</h1>
-<div class="sub">输入你手头有的食材，按 R0–R6 规则找菜 · v0.10.0</div>
+<h1><img class="logo" src="icon-192.png" alt="厨宝">厨宝</h1>
+<div class="sub">输入你手头有的食材，按 R0–R6 规则找菜 · v0.11.0</div>
 <div id="pending-bar" class="pending-bar" style="display:none"></div>
 
 <div class="box">
@@ -165,7 +189,7 @@ if (typeof window !== "undefined" && window.addEventListener) {
   </div>
 </details>
 
-<footer>v0.10.0 · 规则出处见 学习/产品规则.md</footer>
+<footer>v0.11.0 · 规则出处见 学习/产品规则.md</footer>
 
 <script>
 "use strict";
@@ -1196,13 +1220,13 @@ if (typeof document !== "undefined" && document.getElementById) {
   function stepsHtml(x) {
     var v = "";
     if (x.r.video && x.r.video.u) {
-      v = '<div class="tip" style="margin-top:6rpx">📺 <a href="' + x.r.video.u +
+      v = '<div class="tip" style="margin-top:6rpx">📺 <a href="' + biliEmbed(x.r.video.u) +
         '" target="_blank">看教程视频（' + (x.r.video.p === "bili" ? "B 站" : "抖音") +
         '，新窗口打开；手机上复制链接打开对应 App 会自动弹窗）</a></div>';
     }
     var alts = (x.r.alts || []).filter(function (a) { return a && a.u; });
     alts.forEach(function (a) {
-      v += '<div class="tip" style="margin-top:6rpx">📺 <a href="' + a.u +
+      v += '<div class="tip" style="margin-top:6rpx">📺 <a href="' + biliEmbed(a.u) +
         '" target="_blank">' + (a.label || "换一种做法") + '教程（' +
         (a.p === "bili" ? "B 站" : "抖音") + '，新窗口打开）</a></div>';
     });
@@ -1615,15 +1639,23 @@ if (typeof document !== "undefined" && document.getElementById) {
       '<details class="rpsteps"><summary>▾ 点开看做法 / 教程</summary>' +
       rpStepsHtml(r) + "</details></div>";
   }
+  function biliEmbed(u) {
+    var t = String(u || "");
+    var m = t.match(/\/video\/(av\d+)/);
+    if (m) return "https://player.bilibili.com/player.html?aid=" + m[1] + "&page=1";
+    m = t.match(/\/video\/(BV\w+)/i);
+    if (m) return "https://player.bilibili.com/player.html?bvid=" + m[1] + "&page=1";
+    return t;
+  }
   function rpStepsHtml(r) {
     var v = "";
     if (r.video && r.video.u) {
-      v += '<div class="tip" style="margin-top:6px">📺 <a href="' + r.video.u +
+      v += '<div class="tip" style="margin-top:6px">📺 <a href="' + biliEmbed(r.video.u) +
         '" target="_blank">看教程视频（' + (r.video.p === "bili" ? "B 站" : "抖音") + '）</a></div>';
     }
     (r.alts || []).forEach(function (a) {
       if (a && a.u) {
-        v += '<div class="tip" style="margin-top:6px">📺 <a href="' + a.u +
+        v += '<div class="tip" style="margin-top:6px">📺 <a href="' + biliEmbed(a.u) +
           '" target="_blank">' + (a.label || "换一种做法") + '教程</a></div>';
       }
     });
