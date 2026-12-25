@@ -129,6 +129,12 @@
   #bottombar button { border-radius:10px; border:1px solid #d7e3ec; }
   #bottombar button:active { background:var(--brand-tint); }
   footer { color:#9aa7b8; }
+  .cardhead { align-items:center; }
+  .cardops { margin-top:8px; }
+  .rphead { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .rphead b { margin-bottom:0; }
+  .favbtn { min-width:36px; min-height:32px; border-radius:18px; padding:0 10px; font-size:16px; }
+  .del-custom { min-width:36px; min-height:28px; border-radius:18px; padding:0 10px; }
 </style>
 </head>
 <body>
@@ -1268,8 +1274,8 @@ if (typeof document !== "undefined" && document.getElementById) {
       var rest = res.matches.slice(8);
       shown.forEach(function (x) {
         html += '<div class="card"><div class="cardhead"><div class="name">' + x.r.name + missLine(x) + '</div>' +
-          favBtnHtml(x.r.name) +
-          '<span class="qwrap">' + dishControlsHtml(x.r.name) + '</span></div>' +
+          favBtnHtml(x.r.name) + '</div>' +
+          '<div class="cardops"><span class="qwrap">' + dishControlsHtml(x.r.name) + '</span></div>' +
           '<div class="usedline">用得上你这些：' + reqOf(x.r).filter(function (r) { return items.indexOf(r) >= 0; }).join("、") + '</div>' +
           (x.optional.length ? '<div class="optline">可选加：' + x.optional.join("、") +
             (x.optHave.length ? '（你已有：' + x.optHave.join("、") + '）' : '') + '</div>' : '') +
@@ -1590,9 +1596,9 @@ if (typeof document !== "undefined" && document.getElementById) {
       });
       document.getElementById("rp-list").innerHTML = list.length
         ? list.map(function (r) {
-            return '<div class="rpitem"><b>' + r.name + '</b>' + favBtnHtml(r.name) +
-              '<span class="tip">需要：' + reqOf(r).join("、") + '</span>' +
-              '<span class="qwrap">' + dishControlsHtml(r.name) + '</span>' +
+            return '<div class="rpitem"><div class="rphead"><b>' + r.name + '</b>' + favBtnHtml(r.name) + '</div>' +
+              '<div class="tip">需要：' + reqOf(r).join("、") + '</div>' +
+              '<div class="cardops"><span class="qwrap">' + dishControlsHtml(r.name) + '</span></div>' +
               '<details class="rpsteps"><summary>▾ 点开看做法 / 教程</summary>' +
               rpStepsHtml(r) + '</details></div>';
           }).join("")
@@ -1633,9 +1639,9 @@ if (typeof document !== "undefined" && document.getElementById) {
       (f ? "取消收藏" : "收藏") + '">' + (f ? "♥" : "♡") + "</button>";
   }
   function favCardHtml(r) {
-    return '<div class="rpitem"><b>' + r.name + "</b>" + favBtnHtml(r.name) +
-      '<span class="tip">需要：' + reqOf(r).join("、") + "</span>" +
-      '<span class="qwrap">' + dishControlsHtml(r.name) + "</span>" +
+    return '<div class="rpitem"><div class="rphead"><b>' + r.name + "</b>" + favBtnHtml(r.name) + "</div>" +
+      '<div class="tip">需要：' + reqOf(r).join("、") + "</div>" +
+      '<div class="cardops"><span class="qwrap">' + dishControlsHtml(r.name) + "</span></div>" +
       '<details class="rpsteps"><summary>▾ 点开看做法 / 教程</summary>' +
       rpStepsHtml(r) + "</details></div>";
   }
