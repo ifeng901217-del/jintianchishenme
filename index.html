@@ -141,7 +141,8 @@
   .tokens { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
   .tokens[hidden] { display:none; }
   .token { border:1px solid var(--brand); background:var(--brand-tint); color:var(--on-tint); border-radius:999px; padding:6px 10px; min-height:32px; font-size:13px; cursor:pointer; }
-  .chips.collapsed { max-height:150px; overflow:hidden; }
+  .chips.collapsed { max-height:150px; overflow:hidden; -webkit-mask-image:linear-gradient(#000 62%,transparent 98%); mask-image:linear-gradient(#000 62%,transparent 98%); }
+  .placeholder { border:1.5px dashed var(--line); border-radius:14px; background:rgba(255,255,255,.65); padding:40px 24px; text-align:center; color:var(--ink-2); font-size:15px; }
   .chipmore { margin-top:8px; border:none; background:none; color:var(--brand-press); font-size:13px; cursor:pointer; padding:6px 2px; text-decoration:underline; }
   .badge.match { background:var(--brand-tint); color:var(--on-tint); }
   @media (max-width:480px) {
@@ -161,14 +162,16 @@
   @media (max-width:380px) {
     .menu-addrow input[type=date], .menunav input[type=date] { flex-basis:100%; }
   }
-  /* ===== 桌面端（≥1024px）：双栏＋顶栏＋模态详情 ===== */
+  /* ===== 桌面端（≥1024px）：双栏＋通栏顶栏＋模态详情 ===== */
   @media (min-width:1024px) {
-    body { max-width:960px; padding-top:76px; display:grid; grid-template-columns:minmax(320px,380px) minmax(0,1fr); column-gap:24px; align-items:start; }
+    body { max-width:1200px; padding-top:72px; display:grid; grid-template-columns:minmax(340px,400px) minmax(0,1fr); column-gap:24px; align-items:start; }
     h1, .sub, #pending-bar, footer { grid-column:1 / -1; }
-    .box { grid-column:1; position:sticky; top:76px; }
-    #result { grid-column:2; }
-    #bottombar { top:0; bottom:auto; max-width:960px; border-radius:0 0 14px 14px; padding:10px 16px; }
-    #bottombar button { flex:0 1 auto; min-width:132px; }
+    .box { grid-column:1; position:sticky; top:72px; }
+    #result { grid-column:2; display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:start; }
+    #result > details { grid-column:1 / -1; }
+    #result .empty { grid-column:1 / -1; border:1.5px dashed var(--line); border-radius:14px; background:rgba(255,255,255,.65); padding:48px 24px; text-align:center; color:var(--ink-2); font-size:15px; }
+    #bottombar { top:0; bottom:auto; left:0; right:0; max-width:none; border-radius:0; justify-content:center; gap:10px; padding:10px 16px; }
+    #bottombar button { flex:0 0 auto; min-width:132px; }
     #panel { left:50%; top:24px; right:auto; bottom:auto; transform:translateX(-50%); width:min(760px,94vw); max-height:calc(100vh - 48px); border-radius:16px; box-shadow:0 12px 40px rgba(16,42,67,.24); padding:20px; }
     #panel-head { top:-20px; border-radius:16px 16px 0 0; padding:14px 20px 12px; margin:0 -20px 12px; }
   }
@@ -239,7 +242,7 @@ if (typeof window !== "undefined") {
   </div>
 </div>
 
-<div id="result"></div>
+<div id="result"><div class="placeholder">🍳 输入你手头有的食材，这里会列出能做的菜</div></div>
 
 <div id="panel">
   <div id="panel-head"><b id="panel-title"></b><button id="panel-close">✕ 关闭</button></div>
@@ -1366,7 +1369,7 @@ if (typeof document !== "undefined" && document.getElementById) {
   }
   function render(items) {
     if (!items.length) {
-      $result.innerHTML = '<div class="empty">先输入你手头有的食材（油、盐、水不算）。</div>';
+      $result.innerHTML = '<div class="placeholder">🍳 先输入你手头有的食材（油、盐、水不算），这里会列出能做的菜</div>';
       return;
     }
     var res = evaluate(items, STORE);
