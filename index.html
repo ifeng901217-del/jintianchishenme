@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>厨宝 · 食材找菜 v0.12.0</title>
+<title>厨宝 · 食材找菜 v0.13.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f4f8fb">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -182,6 +182,20 @@
     #bottombar button:hover { background:var(--brand-tint); }
     a:hover { color:var(--brand-press); }
   }
+  /* ===== v0.13.0 儿童餐频道 ===== */
+  #chanbar { display:flex; gap:8px; margin:0 0 12px; }
+  #chanbar .chan { flex:1; min-height:44px; border:1px solid var(--line); background:var(--surface); border-radius:12px; font-size:15px; font-weight:600; color:var(--ink-2); cursor:pointer; }
+  #chanbar .chan.on { background:#fff4e0; border-color:#d98d37; color:#8a5a00; }
+  #kidbar { margin-bottom:12px; }
+  .kidbar-box { background:#fff8e9; border:1px solid #ebdcc7; border-radius:12px; padding:10px 12px; font-size:13px; color:#776a5a; }
+  .kidbar-box b { color:#5d4a1e; }
+  .krow { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .kchip { border:1px solid #ebdcc7; background:#fff; border-radius:999px; padding:8px 12px; min-height:40px; font-size:13px; color:#776a5a; cursor:pointer; }
+  .kchip.on { background:#d98d37; border-color:#d98d37; color:#fff; font-weight:600; }
+  .badge.kid { background:#fff1d6; color:#8a5a00; margin-left:6px; }
+  .kidinfo { background:#fff8e9; border:1px solid #ebdcc7; border-radius:10px; padding:8px 10px; margin-top:8px; font-size:13px; color:#776a5a; line-height:1.7; }
+  .kidinfo b { color:#5d4a1e; }
+  .filterbar { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
   @media print {
     #bottombar, .chips, .chipmore, .btns, .favbtn, .steps-toggle, .addmenu, .addmenu, .tokens { display:none !important; }
     body { max-width:none; background:#fff; padding:0; }
@@ -226,7 +240,11 @@ if (typeof window !== "undefined") {
 }
 </script>
 <h1><img class="logo" src="icon-192.png" alt="厨宝">厨宝</h1>
-<div class="sub">输入你手头有的食材，按 R0–R6 规则找菜 · v0.12.0</div>
+<div class="sub">输入你手头有的食材，按 R0–R6 规则找菜 · v0.13.0</div>
+<div id="chanbar">
+  <button type="button" class="chan on" data-chan="adult">🍳 成人餐</button>
+  <button type="button" class="chan" data-chan="kids">🧒 儿童餐</button>
+</div>
 <div id="pending-bar" class="pending-bar" style="display:none"></div>
 
 <div class="box">
@@ -242,6 +260,14 @@ if (typeof window !== "undefined") {
   </div>
 </div>
 
+<div id="kidbar" style="display:none">
+  <div class="kidbar-box">
+    <b>🧒 儿童餐筛选</b>
+    <div class="krow" id="kid-ages"></div>
+    <div class="krow" id="kid-excl"></div>
+    <div class="tip" id="kid-note"></div>
+  </div>
+</div>
 <div id="result"><div class="placeholder">🍳 输入你手头有的食材，这里会列出能做的菜</div></div>
 
 <div id="panel">
@@ -267,11 +293,12 @@ if (typeof window !== "undefined") {
     R5 一道都配不上时留一扇门：提示"差一味就能做的菜"；没有可提示的，展示最接近的几道。<br>
     R6 展示的菜一律标出缺什么。<br>
     自定义食谱：在落空页填写，存进本机浏览器，之后参与匹配（蓝色"我的"标记），可随时删除。<br>
-    同义词示例：番茄=西红柿、小葱=葱、蒜苔=蒜薹=蒜苗、菜花=花菜、豆角=四季豆。
-  </div>
-</details>
+      同义词示例：番茄=西红柿、小葱=葱、蒜苔=蒜薹=蒜苗、菜花=花菜、豆角=四季豆。
+      儿童餐：顶部可切到「儿童餐」频道，只展示已核对的菜谱，按年龄段与过敏原排除筛选，不自动放宽条件。
+    </div>
+  </details>
 
-<footer>v0.12.0 · 规则出处见 学习/产品规则.md</footer>
+<footer>v0.13.0 · 规则出处见 学习/产品规则.md</footer>
 
 <script>
 "use strict";
@@ -907,6 +934,90 @@ var RECIPES = [
 
 ];
 
+// ===== 儿童餐叠加层（v0.13.0）=====
+// 键=菜名（与 RECIPES 主键一致）。ok:1 才进儿童池；缺省=未核对，不进。
+// ages: toddler/preschool/school；spice: 0/1/2；soft:1=软质；note=家长提示。
+var KIDS = {
+  "番茄炒鸡蛋": { ok:1, ages:["preschool","school"], spice:0, soft:1, note:"番茄去皮切小丁，煮软一点", date:"2026-12-26" },
+  "黄瓜炒鸡蛋": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "丝瓜炒鸡蛋": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "西葫芦炒鸡蛋": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "秋葵炒鸡蛋": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"秋葵切小段", date:"2026-12-26" },
+  "鸡蛋羹": { ok:1, ages:["toddler","preschool","school"], spice:0, soft:1, note:"蒸好后试温再喂", date:"2026-12-26" },
+  "鸡蛋饼": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"切条便于抓握", date:"2026-12-26" },
+  "番茄鸡蛋面": { ok:1, ages:["preschool","school"], spice:0, soft:1, note:"面条煮软剪短", date:"2026-12-26" },
+  "西红柿鸡蛋汤": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "紫菜蛋花汤": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "蛋炒饭": { ok:1, ages:["school"], spice:0, soft:0, date:"2026-12-26" },
+  "白菜炖豆腐": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "红烧豆腐": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "地三鲜": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "番茄菜花": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "小米南瓜粥": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "南瓜粥": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "紫薯大米粥": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "白粥": { ok:1, ages:["toddler","preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "土豆泥": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "蒸红薯": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "水煮玉米": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"切段或剥粒防噎", date:"2026-12-26" },
+  "冬瓜排骨汤": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "玉米排骨汤": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "西兰花炒虾仁": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"虾仁切小段", date:"2026-12-26" },
+  "清蒸鲈鱼": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"仔细挑鱼刺", date:"2026-12-26" },
+  "香煎鳕鱼": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"确认无刺", date:"2026-12-26" },
+  "香菇炖鸡": { ok:1, ages:["preschool","school"], spice:0, soft:1, note:"鸡肉去骨切小块", date:"2026-12-26" }
+};
+var ALLERGEN_NAMES = { egg:"蛋", milk:"奶", peanut:"花生", tnut:"坚果", soy:"大豆", gluten:"麸质", fish:"鱼", shellfish:"甲壳类", sesame:"芝麻" };
+var ALLERGEN_MAP = {
+  "鸡蛋":["egg"], "牛奶":["milk"], "酸奶":["milk"],
+  "花生":["peanut"], "腰果":["tnut"], "松子":["tnut"],
+  "豆腐":["soy"], "冻豆腐":["soy"], "豆腐皮":["soy"], "千张":["soy"], "豆干":["soy"], "酱油":["soy"], "豆瓣酱":["soy"], "黄豆酱":["soy"], "腐乳":["soy"],
+  "面粉":["gluten"], "面条":["gluten"], "面包":["gluten"], "馒头":["gluten"],
+  "鱼":["fish"], "鲈鱼":["fish"], "鲫鱼":["fish"], "鲤鱼":["fish"], "带鱼":["fish"], "黄花鱼":["fish"], "三文鱼":["fish"], "鳕鱼":["fish"],
+  "虾":["shellfish"], "虾仁":["shellfish"], "扇贝":["shellfish"], "生蚝":["shellfish"], "蛤蜊":["shellfish"], "青口":["shellfish"], "蟹":["shellfish"], "鱿鱼":["shellfish"], "墨鱼":["shellfish"], "干贝":["shellfish"], "虾米":["shellfish"], "虾皮":["shellfish"],
+  "白芝麻":["sesame"], "黑芝麻":["sesame"], "芝麻酱":["sesame"]
+};
+function deriveAllergens(r) {
+  var out = {};
+  reqOf(r).concat(r && r.optional ? r.optional : []).forEach(function (x) {
+    (ALLERGEN_MAP[x] || []).forEach(function (c) { out[c] = 1; });
+  });
+  return Object.keys(out).map(function (c) { return ALLERGEN_NAMES[c] || c; });
+}
+function kidMeta(nm) { return KIDS[nm] || null; }
+function kidsOk(nm) { var k = KIDS[nm]; return !!(k && k.ok === 1); }
+var KID_AGE_LABELS = { toddler:"幼儿 1–3 岁", preschool:"学前 3–6 岁", school:"学龄 6–12 岁" };
+var SPICE_LABELS = ["不辣","微辣","辣"];
+function childrenPool(store, age, excl) {
+  return allRecipes(store).filter(function (r) {
+    var k = KIDS[r.name];
+    if (!k || k.ok !== 1) return false;
+    if (age && (k.ages || []).indexOf(age) < 0) return false;
+    if (excl && excl.length) {
+      var al = deriveAllergens(r);
+      for (var i = 0; i < excl.length; i++) { if (al.indexOf(excl[i]) >= 0) return false; }
+    }
+    return true;
+  });
+}
+function kidBadgesHtml(r) {
+  var k = KIDS[r.name];
+  if (!k || k.ok !== 1) return "";
+  var h = '<span class="badge kid">儿童餐</span>';
+  h += '<span class="badge kid">' + (k.ages || []).map(function (a) { return KID_AGE_LABELS[a] || a; }).join("、") + '</span>';
+  if (typeof k.spice === "number") h += '<span class="badge kid">' + SPICE_LABELS[k.spice] + '</span>';
+  return h;
+}
+function kidInfoHtml(r) {
+  var k = KIDS[r.name];
+  if (!k || k.ok !== 1) return "";
+  var al = deriveAllergens(r);
+  return '<div class="kidinfo"><b>过敏原：</b>' + (al.length ? al.join("、") + "（按配料表推断）" : "未检出常见过敏原（按配料表推断）") +
+    (k.soft ? '；<b>质地：</b>软质' : '') +
+    (k.note ? '；<b>家长提示：</b>' + k.note : '') +
+    '；<b>核对：</b>' + (k.date || "未注明") + '，厨宝核对，仅供参考</div>';
+}
+
 // ===== 纯逻辑区（可单测）=====
 var CUSTOM_KEY = "my_recipes_v1";
 function parseInput(text) {
@@ -971,10 +1082,10 @@ function ingredientIndex(store) {
   });
 }
 
-function evaluate(items, store) {
+function evaluate(items, store, candidates) {
   var set = {};
   items.forEach(function (x) { set[norm(x)] = 1; });
-  var rows = allRecipes(store).map(function (r) {
+  var rows = (candidates || allRecipes(store)).map(function (r) {
     var missing = reqOf(r).filter(function (x) { return !set[x]; });
     var used = reqOf(r).length - missing.length;
     return { r: r, missing: missing, used: used, complete: missing.length === 0,
@@ -1317,11 +1428,16 @@ if (typeof document !== "undefined" && document.getElementById) {
     if (window.__toast) window.__toast("已清空食材");
   };
   document.getElementById("lucky").onclick = function () {
-    var res = evaluate(parseInput($input.value), STORE);
+    var kidsPool = CHANNEL === "kids" ? childrenPool(STORE, KIDS_STATE.age, KIDS_STATE.excl) : null;
+    if (kidsPool) kstat("kids_lucky");
+    var res = evaluate(parseInput($input.value), STORE, kidsPool);
     var pool = res.matches.length ? res.matches : [];
+    if (!pool.length && kidsPool) {
+      pool = kidsPool.slice(0, 8).map(function (r) { return { r: r, missing: reqOf(r), used: 0, complete: false, optional: r.optional || [], optHave: [] }; });
+    }
     if (!pool.length) { $result.innerHTML = '<div class="card"><div class="tip">先输入食材，才能测手气。</div></div>'; return; }
     var pick = pool[Math.floor(Math.random() * Math.min(pool.length, 3))];
-    $result.innerHTML = '<div class="card"><div class="name">🎲 就它了：' + pick.r.name + '</div>' + missLine(pick) + stepsHtml(pick) + '</div>';
+    $result.innerHTML = '<div class="card"><div class="name">🎲 就它了：' + pick.r.name + (CHANNEL === "kids" ? kidBadgesHtml(pick.r) : "") + '</div>' + missLine(pick) + stepsHtml(pick) + (CHANNEL === "kids" ? kidInfoHtml(pick.r) : "") + '</div>';
   };
   function missLine(x) {
     var badge = x.custom ? '<span class="badge mine">我的</span>' : "";
@@ -1367,12 +1483,58 @@ if (typeof document !== "undefined" && document.getElementById) {
       '<div class="btns"><button class="main" id="my-save">存进我的食谱</button></div>' +
       '</details>';
   }
+  // ===== 频道状态（v0.13.0）=====
+  var CHANNEL_KEY = "channel_v1";
+  var KIDS_STATE_KEY = "kids_state_v1";
+  var KSTATS_KEY = "kstat" + "s_v1";
+  function loadChannel() { try { return window.localStorage.getItem(CHANNEL_KEY) === "kids" ? "kids" : "adult"; } catch (e) { return "adult"; } }
+  function loadKidsState() {
+    var st = { age: "preschool", excl: [] };
+    try {
+      var raw = window.localStorage.getItem(KIDS_STATE_KEY);
+      if (raw) {
+        var v = JSON.parse(raw);
+        if (v && typeof v === "object") {
+          if (KID_AGE_LABELS[v.age]) st.age = v.age;
+          if (Array.isArray(v.excl)) st.excl = v.excl;
+        }
+      }
+    } catch (e) {}
+    return st;
+  }
+  var CHANNEL = loadChannel();
+  var KIDS_STATE = loadKidsState();
+  function saveKidsState() { try { window.localStorage.setItem(KIDS_STATE_KEY, JSON.stringify(KIDS_STATE)); } catch (e) {} }
+  function saveChannel() { try { window.localStorage.setItem(CHANNEL_KEY, CHANNEL); } catch (e) {} }
+  function kstat(ev) {
+    try {
+      var v = {};
+      var raw = window.localStorage.getItem(KSTATS_KEY);
+      if (raw) v = JSON.parse(raw) || {};
+      v[ev] = (v[ev] || 0) + 1;
+      window.localStorage.setItem(KSTATS_KEY, JSON.stringify(v));
+    } catch (e) {}
+  }
+  function applyChannelUI() {
+    var btns = document.querySelectorAll("#chanbar .chan");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].className = "chan" + (btns[i].getAttribute("data-chan") === CHANNEL ? " on" : "");
+    }
+    var kb = document.getElementById("kidbar");
+    if (kb) kb.style.display = CHANNEL === "kids" ? "" : "none";
+    var sb = document.getElementById("search");
+    if (sb) sb.textContent = CHANNEL === "kids" ? "找儿童餐" : "找菜";
+  }
   function render(items) {
+    var kids = CHANNEL === "kids";
+    if (kids) kstat("kids_search");
     if (!items.length) {
-      $result.innerHTML = '<div class="placeholder">🍳 先输入你手头有的食材（油、盐、水不算），这里会列出能做的菜</div>';
+      $result.innerHTML = '<div class="placeholder">🍳 先输入你手头有的食材（油、盐、水不算），这里会列出能做的菜' +
+        (kids ? '；儿童餐请先选年龄组' : '') + '</div>';
       return;
     }
-    var res = evaluate(items, STORE);
+    var pool = kids ? childrenPool(STORE, KIDS_STATE.age, KIDS_STATE.excl) : null;
+    var res = evaluate(items, STORE, pool);
     var html = "";
     if (res.matches.length) {
       var shown = res.matches.slice(0, 8);
@@ -1381,16 +1543,17 @@ if (typeof document !== "undefined" && document.getElementById) {
         var reqAll = reqOf(x.r);
         var ownedN = reqAll.filter(function (r) { return items.indexOf(r) >= 0; }).length;
         var pct = reqAll.length ? Math.round(ownedN * 100 / reqAll.length) : 100;
-        html += '<div class="card"><div class="cardhead"><div class="name">' + x.r.name + missLine(x) +
+        html += '<div class="card"><div class="cardhead"><div class="name">' + x.r.name + (kids ? kidBadgesHtml(x.r) : "") + missLine(x) +
           '<span class="badge match">匹配 ' + pct + '%</span></div>' +
           favBtnHtml(x.r.name) + '</div>' +
           '<div class="cardops"><span class="qwrap">' + dishControlsHtml(x.r.name) + '</span></div>' +
           '<div class="usedline">用得上你这些：' + reqOf(x.r).filter(function (r) { return items.indexOf(r) >= 0; }).join("、") + '</div>' +
           (x.r.grams && Object.keys(x.r.grams).length ? '<div class="tip">参考用量：' + Object.keys(x.r.grams).map(function (gk) { return gk + " " + x.r.grams[gk] + "g"; }).join("、") + '</div>' : '') +
-          (x.optional.length ? '<div class="optline">可选加：' + x.optional.join("、") +
-            (x.optHave.length ? '（你已有：' + x.optHave.join("、") + '）' : '') + '</div>' : '') +
-          stepsHtml(x) +
-          '</div>';
+      (x.optional.length ? '<div class="optline">可选加：' + x.optional.join("、") +
+        (x.optHave.length ? '（你已有：' + x.optHave.join("、") + '）' : '') + '</div>' : '') +
+      stepsHtml(x) +
+      (kids ? kidInfoHtml(x.r) : "") +
+      '</div>';
       });
       if (rest.length) {
         html += '<details><summary>还有 ' + rest.length + ' 道沾边的菜（点开）</summary>' +
@@ -1404,7 +1567,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     } else {
       // R5 落空留门（顺序：提示 → 门 → 自定义食谱 → 查看所有食谱）
       html += '<div class="card"><div class="name">没有找到能直接做的菜</div>' +
-        '<div class="tip">别急，看看下面这些路子。</div></div>';
+        '<div class="tip">别急，看看下面这些路子。' + (kids ? '（儿童餐不自动放宽年龄和过敏原条件）' : '') + '</div></div>';
       res.doors.forEach(function (x) {
         html += '<div class="door">💡 再加一味「' + x.missing[0] + '」，就能做「' + x.r.name + '」</div>';
       });
@@ -1417,9 +1580,9 @@ if (typeof document !== "undefined" && document.getElementById) {
       // 自定义食谱（用户裁定位置：门之下、全部食谱之上）
       html += mineFormHtml();
       // 查看所有食谱（含自定义，自定义可删）
-      var all = allRecipes(STORE);
+      var all = kids ? childrenPool(STORE, KIDS_STATE.age, KIDS_STATE.excl) : allRecipes(STORE);
       var customCount = loadCustom(STORE).length;
-      html += '<details><summary>库里全部 ' + all.length + ' 道菜' + (customCount ? '（含你的 ' + customCount + ' 道）' : '') + '</summary>' +
+      html += '<details><summary>' + (kids ? '已核对的儿童餐 ' + all.length + ' 道' : '库里全部 ' + all.length + ' 道菜' + (customCount ? '（含你的 ' + customCount + ' 道）' : '')) + '</summary>' +
         all.map(function (r, i) {
           var isCustom = r.custom ? true : false;
           var idx = -1;
@@ -1742,6 +1905,7 @@ if (typeof document !== "undefined" && document.getElementById) {
   var MEALS = [["breakfast", "早餐"], ["lunch", "午餐"], ["dinner", "晚餐"]];
   var menuOpenPlan = null;
   var menuPendingPlan = null;
+  var menuKidOnly = false;
   function mealName(m) {
     for (var i = 0; i < MEALS.length; i++) { if (MEALS[i][0] === m) return MEALS[i][1]; }
     return m;
@@ -1808,18 +1972,23 @@ if (typeof document !== "undefined" && document.getElementById) {
     });
     return v;
   }
+  var favsKidOnly = false;
   function renderFavsPanel() {
     var all = allRecipes(STORE);
     var byName = {};
     all.forEach(function (r) { if (!byName[r.name]) byName[r.name] = r; });
     var names = favList().filter(function (nm) { return !!byName[nm]; });
-    var html = names.length
+    if (favsKidOnly) names = names.filter(function (nm) { return kidsOk(nm); });
+    var html = '<div class="filterbar"><button type="button" id="favs-kids" class="kchip' + (favsKidOnly ? " on" : "") + '">只看儿童餐（已核对）</button></div>' +
+      (names.length
       ? names.map(function (nm) { return favCardHtml(byName[nm]); }).join("")
       : '<div class="emptybox"><div class="emptyico">♡</div>' +
         '<div class="emptyt">还没有收藏</div>' +
         '<div class="emptys">遇到喜欢的菜谱，点右上角的心形就能存到这里。<br>收藏只保存在本机。</div>' +
-        '<button class="main" id="fav-go" type="button" style="flex:none;margin-top:16px;padding:12px 24px">去找菜</button></div>';
+        '<button class="main" id="fav-go" type="button" style="flex:none;margin-top:16px;padding:12px 24px">去找菜</button></div>');
     openPanel("收藏（" + names.length + " 道）", html);
+    var fk = document.getElementById("favs-kids");
+    if (fk) fk.onclick = function () { favsKidOnly = !favsKidOnly; renderFavsPanel(); };
     var favGo = document.getElementById("fav-go");
     if (favGo) favGo.onclick = function () { closePanel(); try { $input.focus(); } catch (e) {} };
   }
@@ -1865,12 +2034,14 @@ if (typeof document !== "undefined" && document.getElementById) {
     var curMeal = mealForHour(now.getHours());
     var byPlan = {};
     loadMenu(STORE).forEach(function (it, i) {
+      if (menuKidOnly && !kidsOk(it.recipe)) return;
       var meal = (it.meal === "breakfast" || it.meal === "dinner") ? it.meal : "lunch";
       var k = planKey(it.date, meal);
       (byPlan[k] = byPlan[k] || []).push({ it: it, i: i });
     });
     var plans = allPlans(STORE);
-    var html = '<div class="nowbar">现在：' + today + ' ' + weekdayLabel(today) + ' · ' + mealName(curMeal) + '时间</div>';
+    var html = '<div class="nowbar">现在：' + today + ' ' + weekdayLabel(today) + ' · ' + mealName(curMeal) + '时间</div>' +
+      '<div class="filterbar"><button type="button" id="menu-kids" class="kchip' + (menuKidOnly ? " on" : "") + '">只看儿童餐（已核对）</button></div>';
     html += '<div class="menu-addrow"><input type="date" id="plan-date" value="' + today + '">' +
       '<select id="plan-meal">' + MEALS.map(function (mm) {
         return '<option value="' + mm[0] + '"' + (mm[0] === curMeal ? ' selected' : '') + '>' + mm[1] + '</option>';
@@ -1899,6 +2070,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     html += '<div class="btns" style="margin-top:12px"><button class="main" id="menu-shop">汇总购物清单</button>' +
       '<button class="ghost" id="menu-clear">清空菜单</button></div>';
     openPanel("我的菜单", html);
+    var mk = document.getElementById("menu-kids");
+    if (mk) mk.onclick = function () { menuKidOnly = !menuKidOnly; renderMenuPanel(); };
     document.getElementById("plan-create").onclick = function () {
       var d = document.getElementById("plan-date").value || today;
       var m = document.getElementById("plan-meal").value || curMeal;
@@ -2057,6 +2230,70 @@ if (typeof document !== "undefined" && document.getElementById) {
       STORE.removeItem(oldKey);
     }
   } catch (e) {}
+  // ===== v0.13.0 频道切换 / 儿童筛选 / 埋点绑定 =====
+  function buildKidFilters() {
+    var agesBox = document.getElementById("kid-ages");
+    var exclBox = document.getElementById("kid-excl");
+    if (!agesBox || !exclBox) return;
+    agesBox.innerHTML = ["toddler", "preschool", "school"].map(function (a) {
+      return '<button type="button" class="kchip' + (KIDS_STATE.age === a ? " on" : "") + '" data-age="' + a + '">' + KID_AGE_LABELS[a] + '</button>';
+    }).join("");
+    exclBox.innerHTML = Object.keys(ALLERGEN_NAMES).map(function (c) {
+      var on = KIDS_STATE.excl.indexOf(ALLERGEN_NAMES[c]) >= 0;
+      return '<button type="button" class="kchip' + (on ? " on" : "") + '" data-excl="' + ALLERGEN_NAMES[c] + '">不含' + ALLERGEN_NAMES[c] + '</button>';
+    }).join("");
+    var note = document.getElementById("kid-note");
+    if (note) note.textContent = "只展示已核对的儿童餐（共 " + childrenPool(STORE, null, []).length + " 道）；没有合适结果时不自动放宽年龄和过敏原条件。";
+  }
+  var $chanbar = document.getElementById("chanbar");
+  if ($chanbar) $chanbar.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(".chan") : null;
+    if (!b) return;
+    var ch = b.getAttribute("data-chan");
+    if (ch === CHANNEL) return;
+    CHANNEL = ch; saveChannel();
+    if (CHANNEL === "kids") kstat("kids_channel_enter");
+    applyChannelUI(); buildKidFilters();
+    render(parseInput($input.value));
+  });
+  var $kidbar = document.getElementById("kidbar");
+  if ($kidbar) $kidbar.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(".kchip") : null;
+    if (!b) return;
+    var a = b.getAttribute("data-age");
+    if (a) {
+      KIDS_STATE.age = a; saveKidsState(); kstat("kids_age_select");
+      buildKidFilters(); render(parseInput($input.value));
+      return;
+    }
+    var ex = b.getAttribute("data-excl");
+    if (ex) {
+      var ix = KIDS_STATE.excl.indexOf(ex);
+      if (ix >= 0) KIDS_STATE.excl.splice(ix, 1); else KIDS_STATE.excl.push(ex);
+      saveKidsState(); kstat("kids_filter_change");
+      buildKidFilters(); render(parseInput($input.value));
+    }
+  });
+  (function () {
+    var ft = document.querySelector("footer");
+    if (!ft) return;
+    var tm = null;
+    function start() {
+      tm = setTimeout(function () {
+        var ks = {};
+        try { var raw = window.localStorage.getItem(KSTATS_KEY); if (raw) ks = JSON.parse(raw) || {}; } catch (e) {}
+        var rows = Object.keys(ks).map(function (k) {
+          return '<div class="ingrow"><span>' + k + '</span><b>' + ks[k] + '</b></div>';
+        }).join("");
+        openPanel("儿童餐数据（本机）", '<div class="tip">事件计数，仅存本机。</div>' + (rows || '<div class="tip">暂无计数</div>'));
+      }, 600);
+    }
+    function cancel() { if (tm) { clearTimeout(tm); tm = null; } }
+    ft.addEventListener("touchstart", start); ft.addEventListener("touchend", cancel);
+    ft.addEventListener("mousedown", start); ft.addEventListener("mouseup", cancel);
+  })();
+  applyChannelUI();
+  buildKidFilters();
   updatePendingBar();
 }
 </script>
