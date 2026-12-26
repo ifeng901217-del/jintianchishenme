@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>厨宝 · 食材找菜 v0.14.0</title>
+<title>厨宝 · 食材找菜 v0.14.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f4f8fb">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -240,7 +240,7 @@ if (typeof window !== "undefined") {
 }
 </script>
 <h1><img class="logo" src="icon-192.png" alt="厨宝">厨宝</h1>
-<div class="sub">输入你手头有的食材，按 R0–R6 规则找菜 · v0.14.0</div>
+<div class="sub">输入你手头有的食材，按 R0–R6 规则找菜 · v0.14.1</div>
 <div id="chanbar">
   <button type="button" class="chan on" data-chan="adult">🍳 成人餐</button>
   <button type="button" class="chan" data-chan="kids">🧒 儿童餐</button>
@@ -298,7 +298,7 @@ if (typeof window !== "undefined") {
     </div>
   </details>
 
-<footer>v0.14.0 · 规则出处见 学习/产品规则.md</footer>
+<footer>v0.14.1 · 规则出处见 学习/产品规则.md</footer>
 
 <script>
 "use strict";
@@ -1936,7 +1936,11 @@ if (typeof document !== "undefined" && document.getElementById) {
   }
   function renderAllPanel() {
     var all = allRecipes(STORE);
-    var html = '<div class="filterbar"><button type="button" id="all-kids" class="kchip' + (allKidOnly ? " on" : "") + '">只看儿童餐（已核对）</button></div>' +
+    var html = '<div class="filterbar"><button type="button" id="all-kids" class="kchip' + (allKidOnly ? " on" : "") + '">只看儿童餐（已核对）</button>' +
+      (allKidOnly ? ["baby", "toddler", "preschool", "school"].map(function (a) {
+        return '<button type="button" class="kchip' + (allKidAge === a ? " on" : "") + '" data-kage="' + a + '">' + KID_AGE_LABELS[a] + '</button>';
+      }).join("") : "") +
+      '</div>' +
       '<input type="text" id="rp-filter" placeholder="搜菜名或食材，如：豆腐">' +
       '<div id="rp-list" style="margin-top:10px"></div>';
     openPanel("全部菜谱（" + all.length + " 道）", html);
@@ -1947,6 +1951,10 @@ if (typeof document !== "undefined" && document.getElementById) {
       var qq = (f.value || "").trim();
       var list = all.filter(function (r) {
         if (allKidOnly && !kidsOk(r.name)) return false;
+        if (allKidOnly && allKidAge) {
+          var kk = KIDS[r.name];
+          if (!kk || (kk.ages || []).indexOf(allKidAge) < 0) return false;
+        }
         if (!qq) return true;
         if (r.name.indexOf(qq) >= 0) return true;
         var rq = reqOf(r);
@@ -1971,6 +1979,7 @@ if (typeof document !== "undefined" && document.getElementById) {
   // ===== 菜单面板（默认显示当前时间该吃的那顿；其他日期/餐段列在后面；购物清单可选范围）=====
   var MEALS = [["breakfast", "早餐"], ["lunch", "午餐"], ["dinner", "晚餐"]];
   var allKidOnly = false;
+  var allKidAge = null;
   var menuOpenPlan = null;
   var menuPendingPlan = null;
   var menuKidOnly = false;
@@ -2248,6 +2257,8 @@ if (typeof document !== "undefined" && document.getElementById) {
   $panel.addEventListener("click", function (e) {
     var t = e.target;
     if (handlePickClick(t)) return;
+    var ka = t.getAttribute ? t.getAttribute("data-kage") : null;
+    if (ka) { allKidAge = (allKidAge === ka ? null : ka); renderAllPanel(); return; }
     var di = t.getAttribute ? t.getAttribute("data-delmenu") : null;
     if (di) {
       removeFromMenu(STORE, parseInt(di, 10));
