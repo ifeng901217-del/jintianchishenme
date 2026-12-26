@@ -1,5 +1,5 @@
 // sw.js — 离线缓存：network-first，断网回退缓存；缓存名跟随版本
-var CACHE = "chubao-v5";
+var CACHE = "chubao-v6";
 var ASSETS = ["./", "./index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function (e) {
