@@ -1,7 +1,7 @@
 {
   "name": "厨宝",
   "short_name": "厨宝",
-  "description": "按食材找菜：输入手头食材，列出能做的菜",
+  "description": "按食材找菜，含儿童餐频道：输入手头食材列出能做的菜，可切换儿童餐按年龄与过敏原筛选",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
