@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>厨宝 · 食材找菜 v0.14.1</title>
+<title>厨宝 · 食材找菜 v0.15.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f4f8fb">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -196,6 +196,8 @@
   .kidinfo { background:#fff8e9; border:1px solid #ebdcc7; border-radius:10px; padding:8px 10px; margin-top:8px; font-size:13px; color:#776a5a; line-height:1.7; }
   .kidinfo b { color:#5d4a1e; }
   .filterbar { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .rphead { flex-wrap:wrap; row-gap:4px; }
+  .rphead .badge { white-space:nowrap; flex:none; margin-left:0; }
   @media print {
     #bottombar, .chips, .chipmore, .btns, .favbtn, .steps-toggle, .addmenu, .addmenu, .tokens { display:none !important; }
     body { max-width:none; background:#fff; padding:0; }
@@ -240,7 +242,7 @@ if (typeof window !== "undefined") {
 }
 </script>
 <h1><img class="logo" src="icon-192.png" alt="厨宝">厨宝</h1>
-<div class="sub">输入你手头有的食材，按 R0–R6 规则找菜 · v0.14.1</div>
+<div class="sub">输入你手头有的食材，按 R0–R6 规则找菜 · v0.15.0</div>
 <div id="chanbar">
   <button type="button" class="chan on" data-chan="adult">🍳 成人餐</button>
   <button type="button" class="chan" data-chan="kids">🧒 儿童餐</button>
@@ -298,7 +300,7 @@ if (typeof window !== "undefined") {
     </div>
   </details>
 
-<footer>v0.14.1 · 规则出处见 学习/产品规则.md</footer>
+<footer>v0.15.0 · 规则出处见 学习/产品规则.md</footer>
 
 <script>
 "use strict";
@@ -960,6 +962,30 @@ var RECIPES = [
     steps: ["南瓜蒸熟趁热压泥","拌面粉成糊（无蛋版，蛋敏宝宝可吃）","整形成条上锅蒸12分钟","软糯锻炼咀嚼抓握"] },
     { name: "雪梨松饼", pinyin: "xuelisongbing", video: { p: "bili", u: "https://www.bilibili.com/video/av117847191717947" }, required: ["雪梨","鸡蛋","面粉"],
     steps: ["雪梨擦丝挤水（梨汁留下）","拌入鸡蛋和面粉成稠糊，不加盐糖","勺入平底锅小火摊成小饼，两面定型","蓬松软嫩练自主进食，初次少量试敏"] },
+    { name: "玉子烧", pinyin: "yuzishao", video: { p: "bili", u: "https://www.bilibili.com/video/av51427217" }, required: ["鸡蛋"], optional: ["牛奶","白糖"],
+    steps: ["鸡蛋加牛奶和糖打匀过筛","方锅刷油小火倒一层蛋液","半凝固时用筷子或铲子卷起推到一边","再倒一层再卷，共三到四层","出锅切小段"] },
+    { name: "胡萝卜鸡蛋饼", pinyin: "huluobojidanbing", video: { p: "bili", u: "https://www.bilibili.com/video/av116136251297981" }, required: ["胡萝卜","面粉","鸡蛋"],
+    steps: ["胡萝卜擦丝加盐刹水","加面粉鸡蛋和水调成稠糊","勺入刷油平底锅小火摊成小饼","两面定型出锅切小块"] },
+    { name: "宝宝小餐包", pinyin: "baobeixianbaoan", video: { p: "bili", u: "https://www.bilibili.com/video/av113062833030319" }, required: ["面粉","鸡蛋","牛奶"],
+    steps: ["面粉鸡蛋牛奶加酵母和成团发酵到两倍大","排气分成小剂子团圆再醒","烤箱170度烤15分钟或上锅蒸","撕小块给小宝宝吃"] },
+    { name: "鲜虾饼", pinyin: "xianxiabing", video: { p: "bili", u: "https://www.bilibili.com/video/av114240056725594" }, required: ["虾"], optional: ["蛋清","淀粉"],
+    steps: ["虾剁成泥留一点颗粒","加蛋清淀粉顺一个方向搅上劲","手或勺挤成小饼","小火煎到两面定型变红"] },
+    { name: "鲜虾时蔬粥", pinyin: "xianxiashishuzhou", video: { p: "bili", u: "https://www.bilibili.com/video/av381505851" }, required: ["大米","虾"], optional: ["青菜","胡萝卜"],
+    steps: ["大米煮到软烂稠粥","虾去线剁碎焯水，青菜胡萝卜切末","拌入粥再煮2分钟","放温再喂"] },
+    { name: "山药蒸糕", pinyin: "shanyaozhenggao", video: { p: "bili", u: "https://www.bilibili.com/video/av73670833" }, required: ["山药","鸡蛋"],
+    steps: ["山药蒸熟压泥","鸡蛋打散拌入山药泥","入模具上锅蒸15分钟","放凉切条"] },
+    { name: "鳕鱼时蔬饼", pinyin: "xiyushushibing", video: { p: "bili", u: "https://www.bilibili.com/video/av514722297" }, required: ["鳕鱼","面粉"], optional: ["青菜","鸡蛋"],
+    steps: ["鳕鱼蒸熟去皮骨压碎","青菜焯水切末，和面粉鸡蛋拌成糊","手挤成小饼","小火煎两面金黄"] },
+    { name: "奶香南瓜软饼", pinyin: "nainananguaruanbing", video: { p: "bili", u: "https://www.bilibili.com/video/av563188071" }, required: ["南瓜","面粉"], optional: ["牛奶"],
+    steps: ["南瓜蒸熟压泥","拌面粉和牛奶成稠糊","勺入锅最小火摊圆","煎熟不加糖也甜"] },
+    { name: "土豆鲜虾饼", pinyin: "tudouxianxiabing", video: { p: "bili", u: "https://www.bilibili.com/video/av530562451" }, required: ["土豆","虾"],
+    steps: ["土豆蒸熟压泥","虾剁碎拌入土豆泥","整成小饼","小火煎两面定型"] },
+    { name: "小鸡饭团", pinyin: "xiaoji fantuan", video: { p: "bili", u: "https://www.bilibili.com/video/av764688018" }, required: ["大米"], optional: ["海苔","肉松"],
+    steps: ["温米饭拌拌均匀","整成小鸡形状","海苔剪眼睛和嘴","分成小份给宝宝抓握"] },
+    { name: "海苔碎饭团", pinyin: "haisuisuifantuan", video: { p: "bili", u: "https://www.bilibili.com/video/av279471176" }, required: ["大米","海苔"],
+    steps: ["温米饭撒海苔碎和芝麻","手沾水整成饭团","压扁或保持圆形","温凉后食用"] },
+    { name: "小兔饭团", pinyin: "xiaotufantuan", video: { p: "bili", u: "https://www.bilibili.com/video/av117846201866573" }, required: ["大米"], optional: ["肉松","海苔"],
+    steps: ["米饭拌入肉松","整成兔子形状加两只耳朵","海苔剪眼睛","分成小份"] },
 ];
 
 // ===== 儿童餐叠加层（v0.13.0）=====
@@ -1007,7 +1033,55 @@ var KIDS = {
   "宝宝馄饨": { ok:1, ages:["baby","preschool"], spice:0, soft:1, note:"小月龄对半切", date:"2026-12-26" },
   "胡萝卜手指条": { ok:1, ages:["baby"], spice:0, soft:0, note:"全程看护", date:"2026-12-26" },
   "南瓜手指条": { ok:1, ages:["baby"], spice:0, soft:0, note:"无蛋版蛋敏可吃", date:"2026-12-26" },
-  "雪梨松饼": { ok:1, ages:["baby"], spice:0, soft:1, note:"初次少量试敏", date:"2026-12-26" }
+  "雪梨松饼": { ok:1, ages:["baby"], spice:0, soft:1, note:"初次少量试敏", date:"2026-12-26" },
+  "西红柿炖牛腩": { ok:1, ages:["preschool","school"], spice:0, soft:1, note:"炖到软烂切小块", date:"2026-12-26" },
+  "胡萝卜炖牛肉": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "土豆炖牛肉": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "莲藕排骨汤": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "珍珠丸子": { ok:1, ages:["preschool","school"], spice:0, soft:1, note:"糯米提前泡", date:"2026-12-26" },
+  "扬州炒饭": { ok:1, ages:["school"], spice:0, soft:0, date:"2026-12-26" },
+  "西红柿打卤面": { ok:1, ages:["preschool","school"], spice:0, soft:1, note:"卤汁咸淡按口味减", date:"2026-12-26" },
+  "南瓜饼": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"少油煎", date:"2026-12-26" },
+  "白菜豆腐汤": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "绿豆汤": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, note:"少糖或不加糖", date:"2026-12-26" },
+  "红枣银耳羹": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "冰糖银耳羹": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "菠菜猪肝汤": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, note:"补铁", date:"2026-12-26" },
+  "鲫鱼豆腐汤": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"鱼刺仔细挑", date:"2026-12-26" },
+  "蒜蓉西兰花": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "鸡蛋炒馒头丁": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "芝士焗玉米": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"玉米粒硬，小宝宝剥粒", date:"2026-12-26" },
+  "松仁玉米": { ok:1, ages:["school"], spice:0, soft:0, note:"整粒坚果防噎", date:"2026-12-26" },
+  "家庭肉包子": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "白切鸡": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "咖喱鸡": { ok:1, ages:["school"], spice:1, soft:1, note:"咖喱选微辣", date:"2026-12-26" },
+  "咖喱牛肉": { ok:1, ages:["school"], spice:1, soft:1, date:"2026-12-26" },
+  "红烧狮子头": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "燕麦粥": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "豆浆粥": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "黑芝麻米糊": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "熟番茄酸奶": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, note:"酸奶选无糖", date:"2026-12-26" },
+  "干贝蒸蛋": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "羊肚菌蒸蛋": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "海鲜菇豆腐汤": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "小葱拌豆腐": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "白灼虾": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"虾切段", date:"2026-12-26" },
+  "橄榄油煎虾": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "鱼头豆腐汤": { ok:1, ages:["preschool","school"], spice:0, soft:1, note:"鱼刺多挑净", date:"2026-12-26" },
+  "咸蛋蒸肉饼": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "拍黄瓜": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "玉子烧": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"切小块", date:"2026-12-26" },
+  "胡萝卜鸡蛋饼": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "宝宝小餐包": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"撕小块", date:"2026-12-26" },
+  "鲜虾饼": { ok:1, ages:["baby","toddler"], spice:0, soft:1, note:"切小块防噎", date:"2026-12-26" },
+  "鲜虾时蔬粥": { ok:1, ages:["baby","toddler"], spice:0, soft:1, date:"2026-12-26" },
+  "山药蒸糕": { ok:1, ages:["baby","toddler"], spice:0, soft:1, date:"2026-12-26" },
+  "鳕鱼时蔬饼": { ok:1, ages:["baby","toddler"], spice:0, soft:1, date:"2026-12-26" },
+  "奶香南瓜软饼": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "土豆鲜虾饼": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, note:"切小块", date:"2026-12-26" },
+  "小鸡饭团": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"做小份", date:"2026-12-26" },
+  "海苔碎饭团": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "小兔饭团": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"做小份", date:"2026-12-26" }
 };
 var ALLERGEN_NAMES = { egg:"蛋", milk:"奶", peanut:"花生", tnut:"坚果", soy:"大豆", gluten:"麸质", fish:"鱼", shellfish:"甲壳类", sesame:"芝麻" };
 var ALLERGEN_MAP = {
@@ -1567,7 +1641,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     var sb = document.getElementById("search");
     if (sb) sb.textContent = CHANNEL === "kids" ? "找儿童餐" : "找菜";
   }
-  function render(items) {
+  function render(items, noScroll) {
     var kids = CHANNEL === "kids";
     if (kids) kstat("kids_search");
     if (!items.length) {
@@ -1585,6 +1659,7 @@ if (typeof document !== "undefined" && document.getElementById) {
               '<div class="tip">需要：' + reqOf(r).join("、") + '</div>' +
               kidInfoHtml(r) +
               (r.video && r.video.u ? '<div class="tip">📺 <a href="' + biliEmbed(r.video.u) + '" target="_blank">看教程视频（B 站）</a></div>' : '') +
+              '<div class="cardops"><span class="qwrap">' + dishControlsHtml(r.name) + '</span></div>' +
               '</div>';
           });
           $result.innerHTML = khtml;
@@ -1665,6 +1740,9 @@ if (typeof document !== "undefined" && document.getElementById) {
         if (r.ok) { if (window.__toast) window.__toast("自定义菜谱已保存"); render(parseInput($input.value)); }
         else { alert(r.msg); }
       };
+    }
+    if (!noScroll) {
+      try { $result.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) { window.scrollTo(0, $result.offsetTop); }
     }
   }
   // 加菜决策：有"正在加菜"的顿→进那顿；只有一顿→进那顿；一顿都没有→建今天当前饭点那顿；
@@ -2009,7 +2087,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       (f ? "取消收藏" : "收藏") + '">' + (f ? "♥" : "♡") + "</button>";
   }
   function favCardHtml(r) {
-    return '<div class="rpitem"><div class="rphead"><b>' + r.name + "</b>" + favBtnHtml(r.name) + "</div>" +
+    return '<div class="rpitem"><div class="rphead"><b>' + r.name + "</b>" + kidBadgesHtml(r) + favBtnHtml(r.name) + "</div>" +
       '<div class="tip">需要：' + reqOf(r).join("、") + "</div>" +
       '<div class="cardops"><span class="qwrap">' + dishControlsHtml(r.name) + "</span></div>" +
       '<details class="rpsteps"><summary>▾ 点开看做法 / 教程</summary>' +
@@ -2105,6 +2183,31 @@ if (typeof document !== "undefined" && document.getElementById) {
       (ingTagsHtml(r) ? '<div class="menuings">' + ingTagsHtml(r) + '</div>'
                        : '<div class="tip">（库里找不到这道菜的食材清单）</div>') + '</div>';
   }
+  function addKidsWeekMenu() {
+    var age = CHANNEL === "kids" ? KIDS_STATE.age : "preschool";
+    var pool = childrenPool(STORE, age, KIDS_STATE.excl);
+    if (!pool.length) pool = childrenPool(STORE, age, []);
+    if (!pool.length) return 0;
+    var menu = loadMenu(STORE);
+    function slotUsed(d, m) {
+      for (var i = 0; i < menu.length; i++) { if (menu[i].date === d && menu[i].meal === m) return true; }
+      return false;
+    }
+    var added = 0, day = 0;
+    while (added < 5 && day < 7) {
+      var dt = new Date(); dt.setDate(dt.getDate() + day);
+      var ds = dt.getFullYear() + "-" + ("0" + (dt.getMonth() + 1)).slice(-2) + "-" + ("0" + dt.getDate()).slice(-2);
+      var meals = ["lunch", "dinner"];
+      for (var mi = 0; added < 5 && mi < meals.length; mi++) {
+        if (slotUsed(ds, meals[mi])) continue;
+        menu.push({ recipe: pool[(added + day) % pool.length].name, date: ds, meal: meals[mi], qty: 1 });
+        added++;
+      }
+      day++;
+    }
+    saveMenu(STORE, menu);
+    return added;
+  }
   function renderMenuPanel() {
     var now = new Date();
     var today = todayStr();
@@ -2118,7 +2221,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     });
     var plans = allPlans(STORE);
     var html = '<div class="nowbar">现在：' + today + ' ' + weekdayLabel(today) + ' · ' + mealName(curMeal) + '时间</div>' +
-      '<div class="filterbar"><button type="button" id="menu-kids" class="kchip' + (menuKidOnly ? " on" : "") + '">只看儿童餐（已核对）</button></div>';
+      '<div class="filterbar"><button type="button" id="menu-kids" class="kchip' + (menuKidOnly ? " on" : "") + '">只看儿童餐（已核对）</button>' +
+      '<button type="button" id="menu-kids5" class="kchip">🧒 本周加5道儿童餐</button></div>';
     html += '<div class="menu-addrow"><input type="date" id="plan-date" value="' + today + '">' +
       '<select id="plan-meal">' + MEALS.map(function (mm) {
         return '<option value="' + mm[0] + '"' + (mm[0] === curMeal ? ' selected' : '') + '>' + mm[1] + '</option>';
@@ -2149,6 +2253,12 @@ if (typeof document !== "undefined" && document.getElementById) {
     openPanel("我的菜单", html);
     var mk = document.getElementById("menu-kids");
     if (mk) mk.onclick = function () { menuKidOnly = !menuKidOnly; renderMenuPanel(); };
+    var mk5 = document.getElementById("menu-kids5");
+    if (mk5) mk5.onclick = function () {
+      var n = addKidsWeekMenu();
+      if (window.__toast) window.__toast(n ? ("已在菜单加 " + n + " 道儿童餐") : "该年龄档暂无已核对儿童餐", n ? "ok" : "err");
+      renderMenuPanel();
+    };
     document.getElementById("plan-create").onclick = function () {
       var d = document.getElementById("plan-date").value || today;
       var m = document.getElementById("plan-meal").value || curMeal;
@@ -2373,7 +2483,7 @@ if (typeof document !== "undefined" && document.getElementById) {
   })();
   applyChannelUI();
   buildKidFilters();
-  render(parseInput($input.value));
+  render(parseInput($input.value), true);
   updatePendingBar();
 }
 </script>
