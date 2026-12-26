@@ -68,8 +68,8 @@
   .empty { color:var(--ink-2); font-size:14px; padding:8px 2px; }
   .mine-form label { display:block; font-size:14px; color:var(--ink-2); margin-top:10px; }
   .del-custom { border:1px solid var(--line); background:var(--surface); border-radius:18px; font-size:12px; padding:0 10px; min-width:44px; min-height:44px; cursor:pointer; margin-left:8px; color:var(--ink-2); }
-  .favbtn { border:1px solid var(--line); background:var(--surface); color:var(--ink-2); border-radius:22px; padding:0 12px; min-width:44px; min-height:44px; font-size:16px; cursor:pointer; margin-left:8px; vertical-align:middle; }
-  .favbtn.fav { color:var(--fav); border-color:var(--fav); background:var(--fav-bg); }
+  .favbtn { border:none; background:transparent; color:var(--ink-2); border-radius:22px; padding:0; min-width:44px; min-height:44px; font-size:24px; line-height:44px; text-align:center; cursor:pointer; margin-left:8px; vertical-align:middle; }
+  .favbtn.fav { color:var(--fav); background:transparent; }
   .rpsteps summary { cursor:pointer; color:var(--ink); margin-top:8px; font-size:14px; }
   .rpsteps .steps { border-top:1px dashed var(--line); margin-top:8px; padding-top:8px; }
   footer { margin-top:24px; font-size:12px; color:var(--ink-2); text-align:center; }
@@ -1814,7 +1814,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       var favBtns = document.querySelectorAll('.favbtn[data-fav="' + favNm + '"]');
       for (var bi = 0; favBtns.length > bi; bi++) {
         favBtns[bi].className = "favbtn" + (nowFav ? " fav" : "");
-        favBtns[bi].textContent = nowFav ? "♥" : "♡";
+        favBtns[bi].textContent = "♥";
         favBtns[bi].title = nowFav ? "取消收藏" : "收藏";
       }
       if ($panel && $panel.className === "open" &&
@@ -2014,7 +2014,7 @@ if (typeof document !== "undefined" && document.getElementById) {
   }
   function renderAllPanel() {
     var all = allRecipes(STORE);
-    var html = '<div class="filterbar"><button type="button" id="all-kids" class="kchip' + (allKidOnly ? " on" : "") + '">只看儿童餐（已核对）</button>' +
+    var html = '<div class="filterbar"><button type="button" id="all-kids" class="kchip' + (allKidOnly ? " on" : "") + '">只看儿童餐</button>' +
       (allKidOnly ? ["baby", "toddler", "preschool", "school"].map(function (a) {
         return '<button type="button" class="kchip' + (allKidAge === a ? " on" : "") + '" data-kage="' + a + '">' + KID_AGE_LABELS[a] + '</button>';
       }).join("") : "") +
@@ -2084,7 +2084,7 @@ if (typeof document !== "undefined" && document.getElementById) {
   function favBtnHtml(nm) {
     var f = isFav(nm);
     return '<button class="favbtn' + (f ? " fav" : "") + '" data-fav="' + nm + '" title="' +
-      (f ? "取消收藏" : "收藏") + '">' + (f ? "♥" : "♡") + "</button>";
+      (f ? "取消收藏" : "收藏") + '">' + "♥" + "</button>";
   }
   function favCardHtml(r) {
     return '<div class="rpitem"><div class="rphead"><b>' + r.name + "</b>" + kidBadgesHtml(r) + favBtnHtml(r.name) + "</div>" +
@@ -2134,7 +2134,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     all.forEach(function (r) { if (!byName[r.name]) byName[r.name] = r; });
     var names = favList().filter(function (nm) { return !!byName[nm]; });
     if (favsKidOnly) names = names.filter(function (nm) { return kidsOk(nm); });
-    var html = '<div class="filterbar"><button type="button" id="favs-kids" class="kchip' + (favsKidOnly ? " on" : "") + '">只看儿童餐（已核对）</button></div>' +
+    var html = '<div class="filterbar"><button type="button" id="favs-kids" class="kchip' + (favsKidOnly ? " on" : "") + '">只看儿童餐</button></div>' +
       (names.length
       ? names.map(function (nm) { return favCardHtml(byName[nm]); }).join("")
       : '<div class="emptybox"><div class="emptyico">♡</div>' +
@@ -2196,7 +2196,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     });
     var plans = allPlans(STORE);
     var html = '<div class="nowbar">现在：' + today + ' ' + weekdayLabel(today) + ' · ' + mealName(curMeal) + '时间</div>' +
-      '<div class="filterbar"><button type="button" id="menu-kids" class="kchip' + (menuKidOnly ? " on" : "") + '">只看儿童餐（已核对）</button></div>';
+      '<div class="filterbar"><button type="button" id="menu-kids" class="kchip' + (menuKidOnly ? " on" : "") + '">只看儿童餐</button></div>';
     html += '<div class="menu-addrow"><input type="date" id="plan-date" value="' + today + '">' +
       '<select id="plan-meal">' + MEALS.map(function (mm) {
         return '<option value="' + mm[0] + '"' + (mm[0] === curMeal ? ' selected' : '') + '>' + mm[1] + '</option>';
