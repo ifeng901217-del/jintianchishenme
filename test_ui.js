@@ -15,11 +15,14 @@ function makeEl(id) {
     appendChild(c) { this.children.push(c); },
     addEventListener() {},
     onclick: null,
-    getAttribute() { return null; }
+    getAttribute() { return null; },
+    setAttribute(k, v) { this.attrs = this.attrs || {}; this.attrs[k] = v; },
+    scrollIntoView() {},
+    classList: { toggle() { return true; }, contains() { return false; } }
   };
 }
 const els = {};
-["input", "result", "chips", "search", "clear", "lucky",
+["input", "result", "chips", "tokens", "chips-more", "search", "clear", "lucky",
  "my-name", "my-ing", "my-steps", "my-save",
  "panel", "panel-title", "panel-body", "panel-close",
  "btn-ingredients", "btn-allrecipes", "btn-favs", "rp-filter", "rp-list",
@@ -29,7 +32,11 @@ const els = {};
  "plan-go-20261221dinner", "plan-del-20261221dinner",
  "pick-done", "pick-cancel", "pick-manual", "pick-manual-add",
  "plan-go-20261222breakfast", "plan-del-20261222breakfast",
- "pending-bar", "pending-end"].forEach(id => { els[id] = makeEl(id); });
+ "pending-bar", "pending-end",
+ // v0.15.x 视频浮层＋儿童餐频道新增的 id（2026-12-29 周更补）
+ "toast-host", "kidbar", "all-kids", "vbox", "vframe", "vclose", "vbili",
+ "favs-kids", "fav-go", "menu-kids", "kid-ages", "kid-excl", "kid-note", "chanbar"
+].forEach(id => { els[id] = makeEl(id); });
 
 const storeData = {};
 const fakeLocalStorage = {
@@ -41,10 +48,17 @@ const document = {
   getElementById: id => els[id] || null,
   createElement: () => makeEl("btn"),
   addEventListener: () => {},
-  querySelectorAll: () => []
+  querySelectorAll: () => [],
+  querySelector: () => null,
+  createTextNode: t => ({ nodeType: 3, textContent: t }),
+  body: makeEl("body")
 };
 
-const sandbox = { document, localStorage: fakeLocalStorage, alert: () => {}, confirm: () => true };
+const sandbox = {
+  document, localStorage: fakeLocalStorage, alert: () => {}, confirm: () => true,
+  setTimeout: () => 0, clearTimeout: () => {},
+  window: { localStorage: fakeLocalStorage, scrollTo: () => {}, addEventListener: () => {}, navigator: {} }
+};
 vm.createContext(sandbox);
 vm.runInContext(code, sandbox);
 
@@ -163,7 +177,7 @@ sandbox.ingPickMode = true;
 sandbox.togglePickSel("带鱼");
 sandbox.renderIngPanel();
 check("勾选状态显示在面板", els["panel-body"].innerHTML.indexOf("已选：带鱼") >= 0, "");
-check("已选条目按钮变已选", els["panel-body"].innerHTML.indexOf(">已选<") >= 0, "");
+check("已选条目按钮变已选", els["panel-body"].innerHTML.indexOf("ingadd sel") >= 0, "");
 els["pick-done"].onclick();
 check("选好的食材写进食材框", String(els["my-ing"].value).indexOf("带鱼") >= 0, els["my-ing"].value);
 check("完成后退出勾选模式", sandbox.ingPickMode === false, String(sandbox.ingPickMode));

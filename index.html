@@ -2,163 +2,270 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>厨宝 · 食材找菜 v0.11.1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>厨宝 · 食材找菜 v0.15.9</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#faf9f6">
+<meta name="theme-color" content="#f4f8fb">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>if (typeof window !== "undefined" && window.navigator && "serviceWorker" in window.navigator) { window.navigator.serviceWorker.register("sw.js"); }</script>
 <style>
-  :root { --ok:#1a7f37; --warn:#b35900; --miss:#c0392b; --line:#e3e2df; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#faf9f6; color:#222; max-width:520px; margin:0 auto; padding:16px 14px 60px; }
-  h1 { font-size:20px; margin:8px 0 2px; }
-  .sub { font-size:12px; color:#888; margin-bottom:14px; }
-  .box { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px; }
-  textarea { width:100%; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:16px; resize:vertical; min-height:56px; background:#fffef9; }
-  input[type=text] { width:100%; border:1px solid var(--line); border-radius:8px; padding:9px 10px; font-size:15px; background:#fffef9; margin-top:8px; }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-  .chips-label { width:100%; font-size:12px; color:#999; margin-top:6px; }
-  .chip { border:1px solid var(--line); background:#fff; border-radius:16px; padding:6px 12px; font-size:14px; cursor:pointer; }
-  .chip.on { background:#222; color:#fff; border-color:#222; }
+  /* ============ 设计令牌 V2（2026-12-25，对比度实算） ============ */
+  :root {
+    --brand:#27799f;        /* 主按钮/链接底，白字 4.86:1 */
+    --brand-press:#1f6a8f;  /* 按压/悬停 */
+    --brand-tint:#e8f4fb;   /* 选中底 */
+    --on-tint:#1f6a8f;      /* 选中字 5.34:1 */
+    --ink:#2a3440; --ink-2:#5b6b7f;      /* 次级文字 5.45:1 */
+    --page:#f4f8fb; --surface:#fff; --line:#d7e3ec;
+    --ok:#166b33; --ok-bg:#e6f4ea;       /* 5.81:1 */
+    --warn:#8a4b0f; --warn-bg:#fff8e6; --warn-line:#e8c987;  /* 6.41:1 */
+    --err:#b42318; --err-bg:#fdecea;    /* 5.75:1 */
+    --fav:#c41e4e; --fav-bg:#fdeef2;    /* 5.13:1 */
+    --mine:#6b4fc9; --mine-bg:#efe9fb;  /* 4.94:1 */
+    --r-card:14px; --r-input:10px; --r-btn:10px;
+    --shadow-card:0 1px 2px rgba(16,42,67,.06),0 4px 12px rgba(16,42,67,.06);
+    --font:-apple-system,system-ui,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html { -webkit-text-size-adjust:100%; }
+  body { font-family:var(--font); background:var(--page); color:var(--ink); max-width:520px; margin:0 auto; padding:16px 14px calc(88px + env(safe-area-inset-bottom,0px)); line-height:1.6; }
+  button, input, textarea, select { font-family:inherit; }
+  :focus-visible { outline:2px solid var(--brand-press); outline-offset:2px; border-radius:6px; }
+  @media (prefers-reduced-motion:reduce) { * { transition:none!important; animation:none!important; scroll-behavior:auto!important; } }
+
+  h1 { display:flex; align-items:center; gap:10px; font-size:24px; font-weight:700; letter-spacing:.5px; margin:8px 0 2px; }
+  h1 .logo { width:36px; height:36px; border-radius:9px; object-fit:cover; }
+  .sub { font-size:13px; color:var(--ink-2); margin-bottom:14px; }
+  .box { background:var(--surface); border:none; border-radius:var(--r-card); box-shadow:var(--shadow-card); padding:16px; margin-bottom:12px; }
+  textarea { width:100%; border:1px solid var(--line); border-radius:var(--r-input); padding:12px; font-size:16px; resize:vertical; min-height:88px; background:#fbfdfe; }
+  input[type=text] { width:100%; border:1px solid var(--line); border-radius:var(--r-input); padding:10px; font-size:16px; background:#fbfdfe; margin-top:8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .chips-label { width:100%; font-size:13px; color:var(--ink-2); margin-top:6px; }
+  .chip { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:8px 14px; min-height:40px; font-size:14px; color:#4a5568; cursor:pointer; transition:background .12s,border-color .12s; }
+  .chip.on { background:var(--brand-tint); border-color:var(--brand); color:var(--on-tint); font-weight:600; }
+  .chip:active { background:var(--brand-tint); }
   .btns { display:flex; gap:8px; margin-top:10px; }
-  button.main { flex:1; background:#222; color:#fff; border:none; border-radius:8px; padding:12px; font-size:16px; cursor:pointer; }
-  button.ghost { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 14px; font-size:14px; cursor:pointer; }
-  .card { border:1px solid var(--line); border-radius:12px; background:#fff; padding:12px; margin-bottom:10px; }
-  .card .name { font-size:17px; font-weight:700; }
+  button.main { flex:1; min-height:48px; background:var(--brand); color:#fff; border:none; border-radius:var(--r-btn); padding:12px 16px; font-size:16px; font-weight:600; cursor:pointer; box-shadow:0 2px 8px rgba(39,121,159,.30); }
+  button.main:active { background:var(--brand-press); }
+  button.ghost { min-height:44px; background:var(--surface); border:1px solid var(--brand); border-radius:var(--r-btn); padding:10px 14px; font-size:14px; color:var(--brand-press); cursor:pointer; }
+  button.ghost:active { background:var(--brand-tint); }
+  .card { border:none; border-radius:var(--r-card); background:var(--surface); box-shadow:var(--shadow-card); padding:16px; margin-bottom:12px; }
+  .card .name { font-size:17px; font-weight:700; color:#1f2d3d; }
   .badge { display:inline-block; font-size:12px; border-radius:10px; padding:2px 8px; margin-left:8px; vertical-align:2px; }
-  .badge.ok { background:#e6f4ea; color:var(--ok); }
-  .badge.mine { background:#e8ecf8; color:#3456a8; }
-  .missline { font-size:13px; color:var(--miss); margin-top:6px; }
-  .optline { font-size:12px; color:#1a7f37; margin-top:4px; }
-  .usedline { font-size:12px; color:#777; margin-top:4px; }
-  .steps-toggle { font-size:14px; color:#222; margin-top:8px; cursor:pointer; text-decoration:underline; }
-  .steps { display:none; margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); font-size:14px; line-height:1.7; }
+  .badge.ok { background:var(--ok-bg); color:var(--ok); }
+  .badge.mine { background:var(--mine-bg); color:var(--mine); }
+  .missline { font-size:14px; color:var(--err); margin-top:6px; }
+  .optline { font-size:13px; color:var(--ok); margin-top:4px; }
+  .usedline { font-size:14px; color:var(--ink-2); margin-top:4px; }
+  .steps-toggle { font-size:14px; color:var(--brand-press); margin-top:8px; cursor:pointer; text-decoration:underline; }
+  .steps { display:none; margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); font-size:15px; line-height:1.75; }
   .steps.show { display:block; }
-  .tip { font-size:13px; color:#666; margin-top:6px; }
-  .door { background:#fff8e6; border:1px solid #f0dFA8; border-radius:10px; padding:10px; margin-bottom:8px; font-size:14px; }
-  details { margin-top:10px; font-size:13px; color:#555; }
+  .tip { font-size:13px; color:var(--ink-2); margin-top:6px; }
+  .door { background:var(--warn-bg); border:1px solid var(--warn-line); border-radius:10px; padding:10px; margin-bottom:8px; font-size:14px; }
+  details { margin-top:10px; font-size:13px; color:var(--ink-2); }
   summary { cursor:pointer; }
-  .empty { color:#888; font-size:14px; padding:8px 2px; }
-  .mine-form label { display:block; font-size:13px; color:#555; margin-top:10px; }
-  .del-custom { border:1px solid var(--line); background:#fff; border-radius:6px; font-size:12px; padding:2px 8px; cursor:pointer; margin-left:8px; }
-  .favbtn { border:1px solid var(--line); background:#fff; color:#999; border-radius:16px; padding:2px 12px; font-size:15px; cursor:pointer; margin-left:8px; vertical-align:middle; }
-  .favbtn.fav { color:#e0245e; border-color:#e0245e; background:#fdeef2; }
-  .rpsteps summary { cursor:pointer; color:#222; margin-top:8px; font-size:14px; }
+  .empty { color:var(--ink-2); font-size:14px; padding:8px 2px; }
+  .mine-form label { display:block; font-size:14px; color:var(--ink-2); margin-top:10px; }
+  .del-custom { border:1px solid var(--line); background:var(--surface); border-radius:18px; font-size:12px; padding:0 10px; min-width:44px; min-height:44px; cursor:pointer; margin-left:8px; color:var(--ink-2); }
+  .favbtn { border:none; background:transparent; color:var(--ink-2); border-radius:22px; padding:0; min-width:44px; min-height:44px; font-size:24px; line-height:44px; text-align:center; cursor:pointer; margin-left:8px; vertical-align:middle; }
+  .favbtn.fav { color:var(--fav); background:transparent; }
+  .rpsteps summary { cursor:pointer; color:var(--ink); margin-top:8px; font-size:14px; }
   .rpsteps .steps { border-top:1px dashed var(--line); margin-top:8px; padding-top:8px; }
-  footer { margin-top:24px; font-size:11px; color:#aaa; text-align:center; }
-  body { padding-bottom:76px; }
-  #bottombar { position:fixed; left:0; right:0; bottom:0; max-width:520px; margin:0 auto; background:#fff; border-top:1px solid var(--line); display:flex; gap:8px; padding:10px 14px; z-index:40; }
-  #bottombar button { flex:1; background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:15px; cursor:pointer; }
-  #panel { position:fixed; inset:0; background:#faf9f6; z-index:60; display:none; overflow:auto; padding:14px; }
+  footer { margin-top:24px; font-size:12px; color:var(--ink-2); text-align:center; }
+  #bottombar { position:fixed; left:0; right:0; bottom:0; max-width:520px; margin:0 auto; background:rgba(255,255,255,.94); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-top:1px solid var(--line); box-shadow:0 -2px 12px rgba(16,42,67,.06); display:flex; gap:8px; padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px)); z-index:40; }
+  #bottombar button { flex:1; min-height:48px; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:8px 4px; font-size:13px; cursor:pointer; color:var(--ink); white-space:nowrap; }
+  #bottombar button:active { background:var(--brand-tint); }
+  #panel { position:fixed; inset:0; background:var(--page); z-index:60; display:none; overflow:auto; padding:14px; }
   #panel.open { display:block; }
-  #panel-head { position:sticky; top:-14px; background:#faf9f6; display:flex; justify-content:space-between; align-items:center; padding:10px 0 10px 0; border-bottom:1px solid var(--line); margin-bottom:10px; }
+  #panel-head { position:sticky; top:-14px; background:var(--page); display:flex; justify-content:space-between; align-items:center; padding:10px 0 10px 0; border-bottom:1px solid var(--line); margin-bottom:10px; z-index:5; }
+  #vbox { position:fixed; inset:0; background:#000; z-index:95; display:none; flex-direction:column; }
+  #vbox.open { display:flex; }
+  #vbox .vbar { display:flex; align-items:center; gap:10px; padding:10px 12px; background:#111; }
+  #vbox .vbar button { background:#27799f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:15px; cursor:pointer; }
+  #vbox .vhint { color:#9aa7b4; font-size:12px; }
+  #vbox iframe { flex:1; width:100%; border:none; background:#000; }
   #panel-head b { font-size:16px; }
-  #panel-close { background:#222; color:#fff; border:none; border-radius:8px; padding:8px 14px; font-size:14px; cursor:pointer; }
-  .ingrow { display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin-bottom:6px; font-size:14px; }
-  .cathead { font-size:14px; font-weight:700; color:#555; margin:14px 0 6px; padding-left:2px; }
-  .ingadd { background:#222; color:#fff; border:none; border-radius:6px; padding:6px 14px; font-size:13px; cursor:pointer; }
-  .ingadd.sel { background:#1a7f37; }
-  .mypick { background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px 14px; font-size:13px; cursor:pointer; }
-  .pickbanner { background:#e6f4ea; border-radius:8px; padding:8px 12px; font-size:13px; margin-bottom:10px; color:#1a7f37; }
-  .pickrow { display:flex; gap:6px; margin-top:10px; }
-  .pickrow input { flex:1; border:1px solid var(--line); border-radius:8px; padding:8px; font-size:14px; }
-  .rpitem { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:6px; font-size:14px; }
-  .rpitem b { display:block; margin-bottom:2px; }
-  .addmenu { flex:none; width:34px; height:32px; border-radius:17px; border:1px solid var(--line); background:#fff; font-size:18px; line-height:1; cursor:pointer; }
-  .addmenu:disabled { color:#1a7f37; border-color:#1a7f37; }
-  .addmenu2 { margin-left:8px; border:1px solid var(--line); background:#fff; border-radius:6px; padding:3px 10px; font-size:12px; cursor:pointer; }
-  .addmenu2:disabled { color:#1a7f37; border-color:#1a7f37; }
+  #panel-close { background:var(--brand); color:#fff; border:none; border-radius:var(--r-btn); padding:10px 16px; min-height:44px; font-size:14px; cursor:pointer; }
+  #panel-close:active { background:var(--brand-press); }
+  .ingrow { display:flex; justify-content:space-between; align-items:center; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:8px 12px; min-height:48px; margin-bottom:8px; font-size:15px; }
+  .cathead { font-size:16px; font-weight:700; color:var(--ink); margin:16px 0 8px; padding-left:2px; }
+  .ingadd { background:var(--brand); color:#fff; border:none; border-radius:8px; padding:10px 14px; min-height:40px; font-size:14px; cursor:pointer; }
+  .ingadd.sel { background:var(--ok); }
+  .mypick { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-height:44px; font-size:14px; cursor:pointer; }
+  .pickbanner { background:var(--ok-bg); border-radius:10px; padding:10px 12px; font-size:14px; margin-bottom:10px; color:var(--ok); }
+  .pickrow { display:flex; gap:8px; margin-top:10px; }
+  .pickrow input { flex:1; border:1px solid var(--line); border-radius:var(--r-input); padding:10px; font-size:16px; }
+  .rpitem { background:var(--surface); border:none; border-radius:var(--r-card); box-shadow:var(--shadow-card); padding:12px 14px; margin-bottom:8px; font-size:14px; }
+  .rpitem b { display:block; margin-bottom:2px; font-size:16px; }
+  .rphead { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .rphead .rpt { flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .rphead .rpt b { display:inline; margin-bottom:0; }
+  .rphead .rpt .badge { margin-left:0; }
+  .rphead .favbtn { flex:none; margin-left:0; }
+  .cardhead .name .badge { margin-left:10px; }
+  .addmenu { flex:none; position:relative; width:40px; height:40px; border-radius:20px; border:1px solid var(--line); background:var(--surface); font-size:18px; line-height:1; cursor:pointer; }
+  .addmenu::after { content:""; position:absolute; inset:-4px -2px; }
+  .addmenu:disabled { color:var(--ok); border-color:var(--ok); }
+  .addmenu2 { margin-left:8px; position:relative; border:1px solid var(--line); background:var(--surface); border-radius:8px; padding:8px 10px; min-height:36px; font-size:12px; cursor:pointer; }
+  .addmenu2::after { content:""; position:absolute; inset:-4px -2px; }
+  .addmenu2:disabled { color:var(--ok); border-color:var(--ok); }
   .qwrap { display:inline-flex; flex-wrap:wrap; gap:6px; align-items:center; }
-  .qrow { display:inline-flex; align-items:center; gap:4px; background:#f2f1ec; border-radius:8px; padding:2px 6px; }
-  .qrow button { width:26px; height:26px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; font-size:15px; line-height:1; padding:0; }
+  .qrow { display:inline-flex; align-items:center; gap:4px; background:#f2f4f6; border-radius:8px; padding:2px 6px; }
+  .qrow button { position:relative; width:32px; height:32px; border:1px solid var(--line); background:var(--surface); border-radius:8px; cursor:pointer; font-size:15px; line-height:1; padding:0; }
+  .qrow button::after { content:""; position:absolute; inset:-6px -4px; }
   .qnum { min-width:16px; text-align:center; font-size:14px; }
-  .qlabel { font-size:11px; color:#666; }
-  .pending-bar { background:#fff7e6; border:1px solid #e8b46a; border-radius:8px; padding:8px 12px; font-size:13px; margin:8px 0; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .pending-bar button { border:1px solid var(--line); background:#fff; border-radius:6px; padding:4px 10px; font-size:12px; cursor:pointer; }
-  .menu-addrow button.ghost2 { background:#fff; color:#c0392b; border:1px solid var(--line); }
-  .cardhead { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
-  .menunav { display:flex; gap:6px; margin-bottom:10px; align-items:center; }
-  .menunav button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:8px 10px; font-size:14px; cursor:pointer; }
-  .menunav input[type=date] { flex:1; border:1px solid var(--line); border-radius:8px; padding:7px; font-size:14px; }
-  .nowbar { background:#e8ecf8; border-radius:8px; padding:8px 12px; font-size:14px; margin-bottom:10px; color:#3456a8; }
-  .slotlabel { font-size:13px; color:#666; margin:10px 0 4px; }
+  .qlabel { font-size:12px; color:var(--ink-2); }
+  .pending-bar { background:var(--warn-bg); border:1px solid var(--warn-line); border-radius:10px; padding:10px 12px; font-size:13px; margin:8px 0; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .pending-bar button { border:1px solid var(--line); background:var(--surface); border-radius:8px; padding:6px 10px; min-height:36px; font-size:12px; cursor:pointer; }
+  .menu-addrow button.ghost2 { background:var(--surface); color:var(--err); border:1px solid var(--line); }
+  .cardhead { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .cardops { margin-top:8px; }
+  .rphead b { margin-bottom:0; }
+  .menunav { display:flex; gap:8px; margin-bottom:10px; align-items:center; flex-wrap:wrap; }
+  .menunav button { border:1px solid var(--line); background:var(--surface); border-radius:10px; padding:10px; min-height:44px; font-size:14px; cursor:pointer; }
+  .menunav input[type=date] { flex:1; min-width:140px; border:1px solid var(--line); border-radius:10px; padding:10px; font-size:14px; }
+  .nowbar { background:var(--mine-bg); border-radius:10px; padding:10px 12px; font-size:14px; margin-bottom:10px; color:var(--mine); }
+  .slotlabel { font-size:13px; color:var(--ink-2); margin:10px 0 4px; }
   .mealsec { border-left:3px solid transparent; padding-left:8px; margin-bottom:8px; }
-  .mealsec.cur { border-left-color:#3456a8; background:#f5f7fe; border-radius:6px; }
-  details.plan { background:#fff; border:1px solid var(--line); border-radius:10px; margin-bottom:8px; }
+  .mealsec.cur { border-left-color:var(--brand); background:var(--brand-tint); border-radius:6px; }
+  details.plan { background:var(--surface); border:1px solid var(--line); border-radius:12px; margin-bottom:8px; }
   details.plan summary { cursor:pointer; padding:10px 12px; font-size:14px; font-weight:bold; }
   details.plan[open] summary { border-bottom:1px solid var(--line); }
   details.plan .menu-addrow { margin:8px; }
   .menuitem[draggable="true"] { cursor:grab; }
-  .addpick { display:flex; gap:4px; margin-top:6px; flex-wrap:wrap; align-items:center; }
-  .addpick input[type=date], .addpick select { border:1px solid var(--line); border-radius:6px; padding:4px 6px; font-size:12px; }
-  .addpick button { border:1px solid var(--line); border-radius:6px; padding:4px 8px; font-size:12px; cursor:pointer; background:#fff; }
-  .menuitem select { border:1px solid var(--line); border-radius:6px; padding:4px 6px; font-size:12px; }
-  .menu-addrow { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
-  .menu-addrow input, .menu-addrow select { flex:1; min-width:120px; border:1px solid var(--line); border-radius:8px; padding:8px; font-size:14px; background:#fffef9; }
-  .menu-addrow button { background:#222; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:14px; cursor:pointer; }
-  .menuitem { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px; }
+  .addpick { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:center; }
+  .addpick input[type=date], .addpick select { border:1px solid var(--line); border-radius:8px; padding:8px; font-size:13px; }
+  .addpick button { border:1px solid var(--line); border-radius:8px; padding:8px 10px; min-height:36px; font-size:12px; cursor:pointer; background:var(--surface); }
+  .menuitem select { border:1px solid var(--line); border-radius:8px; padding:8px; font-size:13px; }
+  .menu-addrow { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  .menu-addrow input, .menu-addrow select { flex:1; min-width:120px; border:1px solid var(--line); border-radius:var(--r-input); padding:10px; font-size:16px; background:#fbfdfe; }
+  .menu-addrow button { background:var(--brand); color:#fff; border:none; border-radius:var(--r-btn); padding:10px 16px; min-height:44px; font-size:14px; cursor:pointer; }
+  .menuitem { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:8px; }
   .menunameline { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .menunameline b { font-size:15px; }
   .menuitem-date { border:1px solid var(--line); border-radius:6px; padding:4px 6px; font-size:12px; }
   .menuings { margin-top:6px; display:flex; flex-wrap:wrap; gap:4px; }
-  .ingtag { background:#f2f1ec; border-radius:6px; padding:2px 8px; font-size:12px; }
-  .ingtag.opt { background:#e6f4ea; color:#1a7f37; }
-  /* ===== v0.11.0 视觉升级：天蓝主色 ===== */
-  :root { --brand:#58a6d8; --brand-dark:#3c8ab8; --brand-tint:#e8f4fb; }
-  body { background:#f4f8fb; color:#2a3440; }
-  h1 { display:flex; align-items:center; gap:10px; font-size:26px; letter-spacing:1px; }
-  h1 .logo { width:34px; height:30px; border-radius:8px; }
-  .sub { color:#7a8699; }
-  .box { background:#fff; border:none; border-radius:16px; box-shadow:0 2px 12px rgba(60,90,120,.08); padding:16px; }
-  textarea { border:1px solid #d7e3ec; border-radius:12px; background:#fbfdfe; }
-  .chip { border:1px solid #d7e3ec; border-radius:999px; background:#fff; color:#4a5568; transition:all .15s; }
-  .chip.on { background:var(--brand-tint); border-color:var(--brand); color:var(--brand-dark); font-weight:600; }
-  button.main { background:var(--brand); border-radius:12px; font-weight:600; box-shadow:0 2px 8px rgba(88,166,216,.35); }
-  button.main:active { background:var(--brand-dark); }
-  button.ghost { border:1px solid var(--brand); color:var(--brand-dark); border-radius:12px; background:#fff; }
-  .card { background:#fff; border:none; border-radius:16px; box-shadow:0 2px 12px rgba(60,90,120,.08); }
-  .card .name { color:#1f2d3d; }
-  .badge.ok { background:var(--brand-tint); color:var(--brand-dark); }
-  .badge.mine { background:#efe9fb; color:#6b4fc9; }
-  .steps-toggle { color:var(--brand-dark); }
-  .rpitem, .rpitem { background:#fff; border:none; border-radius:14px; box-shadow:0 1px 8px rgba(60,90,120,.07); }
-  .ingtag { background:var(--brand-tint); color:var(--brand-dark); border-radius:999px; }
-  #bottombar { background:rgba(255,255,255,.92); backdrop-filter:blur(8px); border-top:1px solid #e3edf4; box-shadow:0 -2px 12px rgba(60,90,120,.06); }
-  #bottombar button { border-radius:10px; border:1px solid #d7e3ec; }
-  #bottombar button:active { background:var(--brand-tint); }
-  footer { color:#9aa7b8; }
-  .cardhead { align-items:center; }
-  .cardops { margin-top:8px; }
-  .rphead { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .rphead b { margin-bottom:0; }
-  .favbtn { min-width:36px; min-height:32px; border-radius:18px; padding:0 10px; font-size:16px; }
-  .del-custom { min-width:36px; min-height:28px; border-radius:18px; padding:0 10px; }
-</style>
+  .ingtag { background:var(--brand-tint); border-radius:999px; padding:2px 8px; font-size:12px; color:var(--on-tint); }
+  .ingtag.opt { background:var(--ok-bg); color:var(--ok); }
+  .flabel { display:block; font-size:14px; font-weight:600; color:var(--ink); margin:0 0 6px; }
+  .tokens { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .tokens[hidden] { display:none; }
+  .token { border:1px solid var(--brand); background:var(--brand-tint); color:var(--on-tint); border-radius:999px; padding:6px 10px; min-height:32px; font-size:13px; cursor:pointer; }
+  .chips.collapsed { max-height:150px; overflow:hidden; -webkit-mask-image:linear-gradient(#000 62%,transparent 98%); mask-image:linear-gradient(#000 62%,transparent 98%); }
+  .placeholder { border:1.5px dashed var(--line); border-radius:14px; background:rgba(255,255,255,.65); padding:40px 24px; text-align:center; color:var(--ink-2); font-size:15px; }
+  .chipmore { margin-top:8px; border:none; background:none; color:var(--brand-press); font-size:13px; cursor:pointer; padding:6px 2px; text-decoration:underline; }
+  .badge.match { background:var(--brand-tint); color:var(--on-tint); }
+  @media (max-width:480px) {
+    .btns { display:grid; grid-template-columns:1fr 1fr; }
+    .btns button.main { grid-column:1 / -1; }
+  }
+  #rp-filter { width:100%; border:1px solid var(--line); border-radius:var(--r-input); padding:12px; font-size:16px; background:#fbfdfe; }
+  #toast-host { position:fixed; left:0; right:0; top:calc(8px + env(safe-area-inset-top,0px)); z-index:80; display:flex; justify-content:center; pointer-events:none; }
+  .toast { pointer-events:auto; display:flex; align-items:center; gap:10px; max-width:min(92vw,480px); margin:0 12px; padding:12px 14px; border-radius:12px; font-size:14px; box-shadow:0 4px 16px rgba(16,42,67,.16); }
+  .toast.ok { background:var(--ok-bg); color:var(--ok); }
+  .toast.err { background:var(--err-bg); color:var(--err); }
+  .toast-x { border:none; background:none; color:inherit; font-size:14px; cursor:pointer; padding:4px; }
+  .emptybox { text-align:center; padding:48px 16px; }
+  .emptyico { font-size:44px; color:var(--fav); line-height:1; }
+  .emptyt { font-size:16px; font-weight:700; margin-top:10px; }
+  .emptys { font-size:14px; color:var(--ink-2); margin-top:6px; line-height:1.6; }
+  @media (max-width:380px) {
+    .menu-addrow input[type=date], .menunav input[type=date] { flex-basis:100%; }
+  }
+  /* ===== 桌面端（≥1024px）：双栏＋通栏顶栏＋模态详情 ===== */
+  @media (min-width:1024px) {
+    body { max-width:1200px; padding-top:72px; display:grid; grid-template-columns:minmax(340px,400px) minmax(0,1fr); column-gap:24px; align-items:start; }
+    h1, .sub, #pending-bar, footer { grid-column:1 / -1; }
+    .box { grid-column:1; position:sticky; top:72px; }
+    #result { grid-column:2; display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:start; }
+    #result > details { grid-column:1 / -1; }
+    #result .empty { grid-column:1 / -1; border:1.5px dashed var(--line); border-radius:14px; background:rgba(255,255,255,.65); padding:48px 24px; text-align:center; color:var(--ink-2); font-size:15px; }
+    #bottombar { top:0; bottom:auto; left:0; right:0; max-width:none; border-radius:0; justify-content:center; gap:10px; padding:10px 16px; }
+    #bottombar button { flex:0 0 auto; min-width:132px; }
+    #panel { left:50%; top:24px; right:auto; bottom:auto; transform:translateX(-50%); width:min(760px,94vw); max-height:calc(100vh - 48px); border-radius:16px; box-shadow:0 12px 40px rgba(16,42,67,.24); padding:20px; }
+    #panel-head { top:-20px; border-radius:16px 16px 0 0; padding:14px 20px 12px; margin:0 -20px 12px; }
+  }
+  @media (hover:hover) {
+    button.main:hover { background:var(--brand-press); }
+    button.ghost:hover { background:var(--brand-tint); }
+    .chip:hover { border-color:var(--brand); }
+    #bottombar button:hover { background:var(--brand-tint); }
+    a:hover { color:var(--brand-press); }
+  }
+  /* ===== v0.13.0 儿童餐频道 ===== */
+  #chanbar { display:flex; gap:8px; margin:0 0 12px; }
+  #chanbar .chan { flex:1; min-height:44px; border:1px solid var(--line); background:var(--surface); border-radius:12px; font-size:15px; font-weight:600; color:var(--ink-2); cursor:pointer; }
+  #chanbar .chan.on { background:#fff4e0; border-color:#d98d37; color:#8a5a00; }
+  #kidbar { margin-bottom:12px; }
+  .kidbar-box { background:#fff8e9; border:1px solid #ebdcc7; border-radius:12px; padding:10px 12px; font-size:13px; color:#776a5a; }
+  .kidbar-box b { color:#5d4a1e; }
+  .krow { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .kchip { border:1px solid #ebdcc7; background:#fff; border-radius:999px; padding:8px 12px; min-height:40px; font-size:13px; color:#776a5a; cursor:pointer; }
+  .kchip.on { background:#d98d37; border-color:#d98d37; color:#fff; font-weight:600; }
+  .badge.kid { background:#fff1d6; color:#8a5a00; margin-left:6px; }
+  .kidinfo { background:#fff8e9; border:1px solid #ebdcc7; border-radius:10px; padding:8px 10px; margin-top:8px; font-size:13px; color:#776a5a; line-height:1.7; }
+  .kidinfo b { color:#5d4a1e; }
+  .filterbar { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .rphead { flex-wrap:wrap; row-gap:4px; }
+  .rphead .badge { white-space:nowrap; flex:none; margin-left:0; }
+  @media print {
+    #bottombar, .chips, .chipmore, .btns, .favbtn, .steps-toggle, .addmenu, .addmenu, .tokens { display:none !important; }
+    body { max-width:none; background:#fff; padding:0; }
+    .card, .box, .rpitem { box-shadow:none; border:1px solid #ccc; }
+    #panel { position:static; display:block; padding:0; }
+  }</style>
 </head>
 <body>
 <script>
-// 出错提示条：页面任何地方出错，顶部显红条，方便远程诊断
-if (typeof window !== "undefined" && window.addEventListener) {
-  window.addEventListener("error", function (e) {
-    try {
-      var d = document.createElement("div");
-      d.style.cssText = "background:#fdecea;color:#c0392b;padding:10px;border-radius:8px;margin:8px 0;font-size:13px";
-      d.textContent = "页面出错：" + (e.message || "未知错误") +
-        (e.lineno ? "（第 " + e.lineno + " 行附近）" : "") + "（把这句话发给助手）";
-      document.body.appendChild(d);
-    } catch (x) {}
-  });
+// 全局 toast：单例、成功自动消失、错误需手动关（V2）
+if (typeof window !== "undefined") {
+  window.__toast = function (msg, kind) {
+    var host = document.getElementById("toast-host");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "toast-host";
+      host.setAttribute("role", "status");
+      host.setAttribute("aria-live", "polite");
+      document.body.appendChild(host);
+    }
+    host.innerHTML = "";
+    var t = document.createElement("div");
+    t.className = "toast " + (kind === "err" ? "err" : "ok");
+    t.appendChild(document.createTextNode(msg));
+    var x = document.createElement("button");
+    x.className = "toast-x"; x.textContent = "✕";
+    x.setAttribute("aria-label", "关闭提示");
+    x.onclick = function () { host.innerHTML = ""; };
+    t.appendChild(x);
+    host.appendChild(t);
+    if (host._t) clearTimeout(host._t);
+    if (kind !== "err") host._t = setTimeout(function () { host.innerHTML = ""; }, 2200);
+  };
+  if (window.addEventListener) {
+    window.addEventListener("error", function (e) {
+      try {
+        window.__toast("页面遇到一点问题，请重试。" +
+          (e.message ? "（" + e.message + "）" : "") + " 仍不行就把截图发给助手。", "err");
+      } catch (x) {}
+    });
+  }
 }
 </script>
 <h1><img class="logo" src="icon-192.png" alt="厨宝">厨宝</h1>
-<div class="sub">输入你手头有的食材，按 R0–R6 规则找菜 · v0.11.1</div>
+<div class="sub">输入你手头有的食材，按 R0–R6 规则找菜 · v0.15.9</div>
+<div id="chanbar">
+  <button type="button" class="chan on" data-chan="adult">🍳 成人餐</button>
+  <button type="button" class="chan" data-chan="kids">🧒 儿童餐</button>
+</div>
 <div id="pending-bar" class="pending-bar" style="display:none"></div>
 
 <div class="box">
+  <label class="flabel" for="input">你手头有的食材</label>
   <textarea id="input" placeholder="例如：鸡蛋、番茄&#10;用顿号、空格或换行分隔都可以"></textarea>
-  <div class="chips" id="chips"></div>
+  <div class="tokens" id="tokens" hidden></div>
+  <div class="chips collapsed" id="chips"></div>
+  <button class="chipmore" id="chips-more" type="button">查看更多食材 ▾</button>
   <div class="btns">
     <button class="main" id="search">找菜</button>
     <button class="ghost" id="clear">清空</button>
@@ -166,7 +273,15 @@ if (typeof window !== "undefined" && window.addEventListener) {
   </div>
 </div>
 
-<div id="result"></div>
+<div id="kidbar" style="display:none">
+  <div class="kidbar-box">
+    <b>🧒 儿童餐筛选</b>
+    <div class="krow" id="kid-ages"></div>
+    <div class="krow" id="kid-excl"></div>
+    <div class="tip" id="kid-note"></div>
+  </div>
+</div>
+<div id="result"><div class="placeholder">🍳 输入你手头有的食材，这里会列出能做的菜</div></div>
 
 <div id="panel">
   <div id="panel-head"><b id="panel-title"></b><button id="panel-close">✕ 关闭</button></div>
@@ -174,10 +289,15 @@ if (typeof window !== "undefined" && window.addEventListener) {
 </div>
 
 <div id="bottombar">
-  <button id="btn-ingredients">🧺 食材库</button>
-  <button id="btn-allrecipes">📖 全部菜谱</button>
-  <button id="btn-favs">♥ 收藏</button>
-  <button id="btn-menu">📅 菜单</button>
+  <button id="btn-ingredients">食材库</button>
+  <button id="btn-allrecipes">全部菜谱</button>
+  <button id="btn-favs">收藏</button>
+  <button id="btn-menu">菜单</button>
+</div>
+
+<div id="vbox">
+  <div class="vbar"><button id="vclose" type="button">✕ 返回</button><button id="vbili" type="button">⬈ 去B站</button><span class="vhint">内嵌播放；要弹幕/高清点"去B站"</span></div>
+  <iframe id="vframe" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
 </div>
 
 <details>
@@ -191,11 +311,12 @@ if (typeof window !== "undefined" && window.addEventListener) {
     R5 一道都配不上时留一扇门：提示"差一味就能做的菜"；没有可提示的，展示最接近的几道。<br>
     R6 展示的菜一律标出缺什么。<br>
     自定义食谱：在落空页填写，存进本机浏览器，之后参与匹配（蓝色"我的"标记），可随时删除。<br>
-    同义词示例：番茄=西红柿、小葱=葱、蒜苔=蒜薹=蒜苗、菜花=花菜、豆角=四季豆。
-  </div>
-</details>
+      同义词示例：番茄=西红柿、小葱=葱、蒜苔=蒜薹=蒜苗、菜花=花菜、豆角=四季豆。
+      儿童餐：顶部可切到「儿童餐」频道，只展示已核对的菜谱，按年龄段与过敏原排除筛选，不自动放宽条件。
+    </div>
+  </details>
 
-<footer>v0.11.1 · 规则出处见 学习/产品规则.md</footer>
+<footer>v0.15.9 · 规则出处见 学习/产品规则.md</footer>
 
 <script>
 "use strict";
@@ -289,24 +410,25 @@ function norm(w) { return ALIAS_MAP[w] || w; }
 
 // ===== 超市食材目录（按货架分区；与菜谱无关的条目显示"还没菜用到"）=====
 var INGREDIENT_CATALOG = [
-  ["猪肉", ["五花肉", "猪肉丝", "猪肉片", "猪肉末", "猪肉里脊", "梅花肉", "排骨", "猪蹄", "猪肝", "猪腰", "猪肚", "猪脑"]],
+  ["猪肉", ["五花肉", "猪肉丝", "猪肉片", "猪肉末", "猪肉里脊", "梅花肉", "排骨", "猪蹄", "猪肝", "猪腰", "猪肚", "猪脑", "猪皮"]],
   ["牛肉", ["牛肉", "牛腩", "牛里脊", "牛肉末", "牛肚"]],
   ["羊肉", ["羊肉", "羊排", "羊肉卷"]],
-  ["禽类", ["鸡腿", "鸡胸肉", "鸡翅", "整鸡", "鸡爪", "鸭", "鸭胸", "鹅"]],
+  ["禽类", ["鸡腿", "鸡胸肉", "鸡翅", "整鸡", "鸡爪", "鸡架", "鸭", "鸭胸", "鹅"]],
   ["水产", ["虾", "虾仁", "鲈鱼", "草鱼", "鲤鱼", "鲫鱼", "带鱼", "黄花鱼", "三文鱼", "鳕鱼", "蟹", "生蚝", "扇贝", "鲍鱼", "鱿鱼", "墨鱼", "鳝鱼", "泥鳅", "牛蛙", "蛤蜊", "青口"]],
   ["蔬菜", ["白菜", "卷心菜", "西兰花", "菜花", "娃娃菜", "生菜", "油麦菜", "空心菜", "茼蒿", "菠菜", "芹菜", "蒜苔", "韭菜", "葱", "洋葱", "丝瓜", "黄瓜", "西葫芦", "茄子", "番茄", "圣女果", "冬瓜", "南瓜", "白萝卜", "胡萝卜", "莲藕", "土豆", "红薯", "紫薯", "山药", "苦瓜", "芦笋", "莴笋", "豆芽", "绿豆芽", "黄豆芽", "荷兰豆", "豆角", "秋葵", "毛豆", "荸荠", "竹笋", "春笋"]],
+  ["水果", ["苹果"]],
   ["菌菇", ["香菇", "平菇", "杏鲍菇", "海鲜菇", "金针菇", "鸡腿菇", "松茸", "羊肚菌"]],
   ["豆制品", ["豆腐", "豆腐皮", "腐竹", "豆干", "香干", "千张", "臭豆腐", "冻豆腐", "豆浆"]],
   ["蛋类", ["鸡蛋", "鸭蛋", "皮蛋", "咸蛋", "咸蛋黄", "鹅蛋"]],
-  ["粮油主食", ["大米", "小米", "面粉", "面条", "挂面", "米粉", "米线", "粉丝", "粉条", "糯米", "黑米", "糙米", "燕麦", "玉米", "面包", "吐司", "馒头", "粘米粉", "淀粉"]],
-  ["调味", ["酱油", "生抽", "老抽", "蚝油", "醋", "陈醋", "米醋", "白醋", "料酒", "黄酒", "盐", "糖", "白糖", "冰糖", "红糖", "蜂蜜", "花椒", "干辣椒", "辣椒面", "胡椒粉", "十三香", "五香粉", "孜然", "咖喱", "豆瓣酱", "甜面酱", "黄豆酱", "火锅底料", "香油", "辣椒油", "猪油", "菜籽油", "橄榄油", "白芝麻", "黑芝麻", "泡打粉", "小苏打", "酵母", "番茄酱", "沙拉酱", "腐乳", "芝麻酱", "花生酱", "芝士"]],
+  ["粮油主食", ["大米", "小米", "面粉", "面条", "挂面", "米粉", "米线", "粉丝", "粉条", "糯米", "黑米", "糙米", "燕麦", "玉米", "面包", "吐司", "馒头", "粘米粉", "淀粉", "方便面"]],
+  ["调味", ["酱油", "生抽", "老抽", "蚝油", "醋", "陈醋", "米醋", "白醋", "料酒", "黄酒", "盐", "糖", "白糖", "冰糖", "红糖", "蜂蜜", "花椒", "干辣椒", "辣椒面", "胡椒粉", "十三香", "五香粉", "孜然", "咖喱", "豆瓣酱", "甜面酱", "黄豆酱", "火锅底料", "香油", "辣椒油", "猪油", "菜籽油", "橄榄油", "白芝麻", "黑芝麻", "泡打粉", "小苏打", "酵母", "番茄酱", "沙拉酱", "腐乳", "芝麻酱", "花生酱", "芝士", "陈皮"]],
   ["坚果干货", ["花生", "腰果", "核桃", "杏仁", "松子", "开心果", "榛子", "栗子", "黑木耳", "银耳", "红枣", "枸杞", "虾皮", "海米", "干贝", "紫菜", "海带", "黄花菜"]],
   ["腌腊", ["腊肉", "腊肠", "咸鱼", "咸肉", "火腿"]]
 ];
 
 var RECIPES = [
         { name: "番茄炒鸡蛋", pinyin: "fanchaojidan", video: { p: "bili", u: "https://www.bilibili.com/video/av955766740" }, required: ["番茄", "鸡蛋"], optional: ["葱","蒜"],
-    steps: ["番茄顶部划十字开水烫后去皮切块；鸡蛋加少许盐和几滴白醋打散","锅烧热多放油大火，倒蛋液煎成蛋饼再堆成大块盛出","余油下蒜末葱白爆香，下番茄先放盐炒出汁，加少许清水、生抽、白糖","回鸡蛋烧一下入味，勾薄水淀粉锁住汤汁，撒葱花出锅"] },
+    steps: ["番茄顶部划十字开水烫后去皮切块；鸡蛋加少许盐和几滴白醋打散","锅烧热多放油大火，倒蛋液煎成蛋饼再堆成大块盛出","余油下蒜末葱白爆香，下番茄先放盐炒出汁，加少许清水、生抽、白糖","回鸡蛋烧一下入味，勾薄水淀粉锁住汤汁，撒葱花出锅"], alts: [{"p":"bili","u":"https://www.bilibili.com/video/av117856838687055","label":"大厨两动作版（留汁熬酱＋水淀粉嫩蛋）","steps":["番茄划十字开水烫后去皮，对半切开；一半带汁剁碎，另一半切大块（番茄汁是鲜味所在，别扔）","一半番茄碎下锅加一小撮盐，小火不加水炒出浓稠番茄酱","蛋液加几滴白醋去腥和半勺水淀粉（锁水保嫩），火开最大，油够热下蛋液，炒8秒鼓泡即盛","鸡蛋倒入番茄酱裹匀，下大块番茄翻两下","关火，香油沿锅边淋一圈激出香味"]}] },
     { name: "韭菜炒鸡蛋", pinyin: "jiucaichaojidan", video: { p: "bili", u: "https://www.bilibili.com/video/av980943627" }, required: ["韭菜", "鸡蛋"],
     steps: ["韭菜切掉根部，根和叶分开切成5公分段","鸡蛋加少许盐打散","热油（猪油更香）先下韭菜根再下叶快炒","韭菜出汤属正常，加盐后倒回鸡蛋拌匀出锅"] },
     { name: "黄瓜炒鸡蛋", pinyin: "huangguachaojidan", video: { p: "bili", u: "https://www.bilibili.com/video/av404388932" }, required: ["黄瓜", "鸡蛋"], optional: ["大葱","姜"],
@@ -348,7 +470,7 @@ var RECIPES = [
     { name: "蒜苔炒肉", pinyin: "suantaichaurou", video: { p: "bili", u: "https://www.bilibili.com/video/av115330340888105" }, required: ["蒜苔", "猪肉丝", "酱油", "蒜"], grams: {"蒜苔":500},
     steps: ["蒜苔切3-4厘米段；肉顺纹切丝，加盐、生抽、白胡椒粉抓至发黏，加姜丝和油腌10分钟","热锅少油大火下蒜苔炒1分钟，加1/3茶勺盐和3勺清水，盖盖中火焖2分钟至水收干，盛出","锅内加油烧至冒烟，下肉丝划散炒至变色","倒回蒜苔，加一勺生抽、半勺蚝油、少许味精，大火炒1分钟出锅"] },
     { name: "辣椒炒肉", pinyin: "lajiaochaurou", video: { p: "bili", u: "https://www.bilibili.com/video/av117819056330694" }, required: ["辣椒", "五花肉", "酱油", "蒜"], optional: ["豆豉","甜面酱","料酒"],
-    steps: ["辣椒切滚刀块；五花肉切薄片，用白胡椒粉和少许老抽抓匀","干锅（少油或无油）加盐下辣椒按压煸炒至软塌，盛出","锅下菜籽油，爆香豆豉和蒜片，下五花肉煸至肥肉透明","烹料酒，加一勺甜面酱炒香，沿锅边淋生抽、点几滴老抽","倒回辣椒大火炒匀出锅（咸度已够，不用加盐）"] },
+    steps: ["辣椒切滚刀块；五花肉切薄片，用白胡椒粉和少许老抽抓匀","干锅（少油或无油）加盐下辣椒按压煸炒至软塌，盛出","锅下菜籽油，爆香豆豉和蒜片，下五花肉煸至肥肉透明","烹料酒，加一勺甜面酱炒香，沿锅边淋生抽、点几滴老抽","倒回辣椒大火炒匀出锅（咸度已够，不用加盐）"], alts: [{"p":"bili","u":"https://www.bilibili.com/video/av117834810265618","label":"虎皮辣椒保姆级版","steps":["螺蛳椒下锅加盐干煎，用锅铲背面拍压成虎皮状，盛出备用","锅烧到冒烟下凉油润锅（热锅凉油不粘），下五花肉片小火煸至出油打卷","下蒜末和豆豉爆香","淋生抽沿锅边烹出酱香","加味精、鸡精、少许糖和味，回辣椒大火翻匀出锅"]}] },
         { name: "回锅肉", pinyin: "huiguorou", video: { p: "bili", u: "https://www.bilibili.com/video/av117629373127190" }, required: ["五花肉","豆瓣酱","酱油"], optional: ["蒜苗","甜面酱","泡椒","豆豉","青椒","蒜","姜","小米辣","红椒"],
     steps: ["五花肉烧皮至焦黑，泡50度温水刮洗干净","冷水下锅加葱段、姜、料酒，小火煮30-35分钟至断生，捞出切硬币厚片","热锅润油倒出，下肉片小火煸至卷曲出灯盏窝，打去多余油","下姜蒜片、豆瓣酱小火炒红出红油","加糖、甜面酱（料酒卸开）、泡椒翻匀","下提前干锅炒香的豆豉翻匀，酱油沿锅边淋入，加味精、锅边醋","下蒜苗梗炒断生再下蒜苗叶翻匀出锅（夏天可用辣椒替蒜苗）"] },
         { name: "红烧肉", pinyin: "hongshaorou", video: { p: "bili", u: "https://www.bilibili.com/video/av909899288" }, required: ["五花肉","冰糖","八角","桂皮","香叶","干辣椒","啤酒"], optional: ["鸡蛋","葱","姜","蚝油"], grams: {"五花肉":1000},
@@ -823,13 +945,243 @@ var RECIPES = [
     { name: "韭菜虾仁水饺", pinyin: "jiucaixiarenshuijiao", video: { p: "bili", u: "https://www.bilibili.com/video/av117825062569370" }, required: ["面粉","猪肉末","虾仁","韭菜"], optional: ["葱","姜","黄酒","生抽","盐","白胡椒","味精"], grams: {"面粉":500,"猪肉末":400,"虾仁":350,"韭菜":300},
     steps: ["面粉500克加温热水280克（约35度不烫手），不加盐不加蛋清，搅成面絮揉成光滑面团，醒5-6分钟再揉，共醒10-12分钟中间揉两次","大虾仁一开为二，加盐约1.5克、胡椒粉1克抓捏两分钟至黏稠，腌味备用","猪肉馅400克调香：锅烧热加50克油，下葱50克、姜20克炸香，加花椒面、料酒、酱油25克、汤水100克（不烧开），倒入肉馅搅匀","肉馅加盐、味精顺一个方向搅至上劲拉丝；虾仁加15克油拌匀","肉馅、虾仁与韭菜300克混合（韭菜不用油拌，直接拌入）","面团搓条下剂，擀薄皮中间厚边缘薄，每个剂子放一块虾肉包制（不吃虾的包纯猪肉韭菜馅：一半肉一半韭菜）","水开大火下饺子，开后转小火煮约2分钟，饺子浮起、手指按坑回弹即熟"] },
     { name: "椒盐蒸鸡腿", pinyin: "jiaoyanzhengjitui", video: { p: "bili", u: "https://www.bilibili.com/video/av117818418798206" }, required: ["鸡腿"], optional: ["盐","花椒"], grams: {"鸡腿":370,"盐":9,"花椒":2.5},
-    steps: ["大鸡腿一只（约370克）不洗，用椒盐抹遍全身按摩：盐9克加花椒2.5克小火炒至微黄，炒黄的盐趁热直接抹","腌一小时（隔夜腌要减盐）；时间到把盐和花椒冲洗干净","放蒸架上，水开上锅大火蒸15分钟左右（鸡腿较大适当延长时间，筷子插最厚处无血水即熟），取出自然晾凉","咸香入骨，蒸出来的原汁汤汁下面条很香"] },
+    steps: ["大鸡腿一只（约370克）不洗，用椒盐抹遍全身按摩：盐9克加花椒2.5克小火炒至微黄，炒黄的盐趁热直接抹","腌一小时（隔夜腌要减盐）；时间到把盐和花椒冲洗干净","放蒸架上，水开上锅大火蒸15分钟左右（鸡腿较大适当延长时间，筷子插最厚处无血水即熟），取出自然晾凉","咸香入骨，蒸出来的原汁汤汁下面条很香"], alts: [{"p":"bili","u":"https://www.bilibili.com/video/av117816640477410","label":"松茸酱油蒸版","steps":["鸡腿先用葱姜水泡一下去腥","表面划几道，喷油和盐腌一会儿","碗底铺松茸片和小黄菇，淋一点酱油，放上去腿","上锅蒸40-50分钟，又嫩又香"]}] },
     { name: "熟番茄酸奶", pinyin: "shufanqiesuannai", video: { p: "bili", u: "https://www.bilibili.com/video/av117796356757559" }, required: ["番茄"], optional: ["酸奶","草莓酱","冰块","橄榄油"],
     steps: ["番茄一个去蒂，用剪刀剪成小块（尽量小，之后要加热）","加一点橄榄油（无味食用油即可），微波炉高火2-3分钟","取出把番茄捣碎（或搅打），放凉（可加冰块加快降温）","加酸奶搅拌均匀，再加点草莓酱提风味","番茄沙沙配酸奶，尝不出油味，好喝好吸收"] },
     { name: "瑶柱香菇鸡肉焖饭", pinyin: "yaozhuxianggujiroumenfan", video: { p: "bili", u: "https://www.bilibili.com/video/av117829844273532" }, required: ["大米","鸡腿","香菇","干贝"], optional: ["虾米","姜","生抽","盐","糖"],
     steps: ["瑶柱（干贝，可用虾米替代）与干香菇提前泡发，泡菇水留下","鸡腿切块，用少许油加姜片下锅煎至表面变色出香，加少量生抽、盐、糖调味","大米洗净放电饭煲，加入泡好的瑶柱、香菇和泡菇水，水量比平时煮饭略少（香菇水也含水）","铺上煎好的鸡块，正常煮饭；跳闸后焖5分钟开盖搅匀"] },
 
+    { name: "糙米糊", pinyin: "hongmihu", video: { p: "bili", u: "https://www.bilibili.com/video/av23194308" }, required: ["糙米"], optional: ["小米"],
+    steps: ["糙米洗净，清水浸泡2小时","入电饭煲或粥锅，水量稍多煮到软烂","舀入料理机加热水打成糊，稠度按宝宝月龄调","初次喂1–2小勺试敏"] },
+    { name: "胡萝卜泥", pinyin: "huluoboni", video: { p: "bili", u: "https://www.bilibili.com/video/av114047789960417" }, required: ["胡萝卜"],
+    steps: ["胡萝卜洗净去皮切薄片","蒸锅大火蒸15分钟到筷子能插透","加少许温水打泥，或过筛滤到更细","初次一小勺，观察两三天无过敏再增量"] },
+    { name: "西兰花泥", pinyin: "xilanhuanì", video: { p: "bili", u: "https://www.bilibili.com/video/av568480245" }, required: ["西兰花"],
+    steps: ["西兰花拆小朵，面粉水洗净","蒸5–6分钟或沸水焯1分钟","加温水打泥，过筛更细","拌入米糊或粥中温服"] },
+    { name: "菠菜泥", pinyin: "bocaini", video: { p: "bili", u: "https://www.bilibili.com/video/av989430321" }, required: ["菠菜"],
+    steps: ["菠菜去根洗净","沸水焯30秒去草酸","加温水打泥过筛","先拌少量米糊适应味道"] },
+    { name: "蛋黄泥", pinyin: "danhuangni", video: { p: "bili", u: "https://www.bilibili.com/video/av468373669" }, required: ["鸡蛋"],
+    steps: ["鸡蛋冷水下锅煮10分钟","剥壳取蛋黄，蛋白先不给","压成泥，调进配方奶/温水/稠米糊","从1/8个蛋黄起，3–5天逐步加到半个，一次只加一种新食物"] },
+    { name: "贝贝南瓜泥", pinyin: "beibeinanguani", video: { p: "bili", u: "https://www.bilibili.com/video/av114053510859891" }, required: ["南瓜"],
+    steps: ["贝贝南瓜对半切去瓤去皮","大火蒸15分钟","趁热压泥或打泥，不加水不加奶","自带甜味，可直接吃或拌米糊"] },
+    { name: "猪肝泥", pinyin: "zhuganni", video: { p: "bili", u: "https://www.bilibili.com/video/av849454742" }, required: ["猪肝"],
+    steps: ["猪肝切片清水泡1小时，多换几次去血水","沸水焯去浮沫","加热水打成细泥","拌米糊或粥，补铁一周1–2次即可"] },
+    { name: "肉末粥", pinyin: "roumozhou", video: { p: "bili", u: "https://www.bilibili.com/video/av850834861" }, required: ["大米","猪肉末"], optional: ["青菜","胡萝卜"],
+    steps: ["大米煮到软烂稠粥","猪肉末焯水或炒变色后剁细","青菜末焯水切细","肉末菜末拌入粥再煮2分钟，肉要剁细防噎"] },
+    { name: "鸡肉丸", pinyin: "jirouwan", video: { p: "bili", u: "https://www.bilibili.com/video/av252647537" }, required: ["鸡胸肉"], optional: ["鸡蛋","淀粉"],
+    steps: ["鸡胸肉去筋，加少量水打成泥","加一点淀粉水顺一个方向搅上劲","虎口挤丸或袋口剪口下沸水锅","煮到浮起定型即熟，小月龄对半切开"] },
+    { name: "鱼泥", pinyin: "yunì", video: { p: "bili", u: "https://www.bilibili.com/video/av359167609" }, required: ["鱼"],
+    steps: ["鱼上锅蒸8分钟","去皮去骨，肉加少许温水打泥","下手再摸一遍确认无刺","拌粥拌面现做现吃"] },
+    { name: "宝宝馄饨", pinyin: "yaoerhuntun", video: { p: "bili", u: "https://www.bilibili.com/video/av114772901168879" }, required: ["面粉","猪肉末"], optional: ["虾仁","青菜"],
+    steps: ["面粉加水和成团醒30分钟","擀皮包小馄饨，馅可一次多包冻藏","沸水下锅煮到浮起","小月龄对半切开，汤要清淡"], alts: [{"p":"bili","u":"https://www.bilibili.com/video/av117816640477410","label":"海苔猪肉馅版（辅食备餐）","steps":["猪里脊一半切条一半切粒","小部分肉粒加葱姜水和冰块打成细腻肉泥","拌入两包海苔碎，不加任何调味料（海苔自带鲜味）即成馄饨馅","剩余肉粒腌好，用白菜杀出水分拌入，做成清爽猪肉白菜水饺馅","肉泥分装冷冻，虾仁对半切开喷油同冻，煮粥煮面炒菜随取随用"]}] },
+    { name: "胡萝卜手指条", pinyin: "huluoboshouzhitiao", video: { p: "bili", u: "https://www.bilibili.com/video/av115134366291980" }, required: ["胡萝卜","面粉","鸡蛋"],
+    steps: ["胡萝卜蒸熟压泥","拌入蛋黄和面粉成不粘手稠糊","装入袋剪口挤成条状或手工整条","小火烙熟或上锅蒸10分钟；抓握练习需全程看护"] },
+    { name: "南瓜手指条", pinyin: "nanguashouzhitiao", video: { p: "bili", u: "https://www.bilibili.com/video/av113711909962138" }, required: ["南瓜","面粉"],
+    steps: ["南瓜蒸熟趁热压泥","拌面粉成糊（无蛋版，蛋敏宝宝可吃）","整形成条上锅蒸12分钟","软糯锻炼咀嚼抓握"] },
+    { name: "雪梨松饼", pinyin: "xuelisongbing", video: { p: "bili", u: "https://www.bilibili.com/video/av117847191717947" }, required: ["雪梨","鸡蛋","面粉"],
+    steps: ["雪梨擦丝挤水（梨汁留下）","拌入鸡蛋和面粉成稠糊，不加盐糖","勺入平底锅小火摊成小饼，两面定型","蓬松软嫩练自主进食，初次少量试敏"] },
+    { name: "玉子烧", pinyin: "yuzishao", video: { p: "bili", u: "https://www.bilibili.com/video/av51427217" }, required: ["鸡蛋"], optional: ["牛奶","白糖"],
+    steps: ["鸡蛋加牛奶和糖打匀过筛","方锅刷油小火倒一层蛋液","半凝固时用筷子或铲子卷起推到一边","再倒一层再卷，共三到四层","出锅切小段"] },
+    { name: "胡萝卜鸡蛋饼", pinyin: "huluobojidanbing", video: { p: "bili", u: "https://www.bilibili.com/video/av116136251297981" }, required: ["胡萝卜","面粉","鸡蛋"],
+    steps: ["胡萝卜擦丝加盐刹水","加面粉鸡蛋和水调成稠糊","勺入刷油平底锅小火摊成小饼","两面定型出锅切小块"] },
+    { name: "宝宝小餐包", pinyin: "baobeixianbaoan", video: { p: "bili", u: "https://www.bilibili.com/video/av113062833030319" }, required: ["面粉","鸡蛋","牛奶"],
+    steps: ["面粉鸡蛋牛奶加酵母和成团发酵到两倍大","排气分成小剂子团圆再醒","烤箱170度烤15分钟或上锅蒸","撕小块给小宝宝吃"] },
+    { name: "鲜虾饼", pinyin: "xianxiabing", video: { p: "bili", u: "https://www.bilibili.com/video/av114240056725594" }, required: ["虾"], optional: ["蛋清","淀粉"],
+    steps: ["虾剁成泥留一点颗粒","加蛋清淀粉顺一个方向搅上劲","手或勺挤成小饼","小火煎到两面定型变红"] },
+    { name: "鲜虾时蔬粥", pinyin: "xianxiashishuzhou", video: { p: "bili", u: "https://www.bilibili.com/video/av381505851" }, required: ["大米","虾"], optional: ["青菜","胡萝卜"],
+    steps: ["大米煮到软烂稠粥","虾去线剁碎焯水，青菜胡萝卜切末","拌入粥再煮2分钟","放温再喂"] },
+    { name: "山药蒸糕", pinyin: "shanyaozhenggao", video: { p: "bili", u: "https://www.bilibili.com/video/av73670833" }, required: ["山药","鸡蛋"],
+    steps: ["山药蒸熟压泥","鸡蛋打散拌入山药泥","入模具上锅蒸15分钟","放凉切条"] },
+    { name: "鳕鱼时蔬饼", pinyin: "xiyushushibing", video: { p: "bili", u: "https://www.bilibili.com/video/av514722297" }, required: ["鳕鱼","面粉"], optional: ["青菜","鸡蛋"],
+    steps: ["鳕鱼蒸熟去皮骨压碎","青菜焯水切末，和面粉鸡蛋拌成糊","手挤成小饼","小火煎两面金黄"] },
+    { name: "奶香南瓜软饼", pinyin: "nainananguaruanbing", video: { p: "bili", u: "https://www.bilibili.com/video/av563188071" }, required: ["南瓜","面粉"], optional: ["牛奶"],
+    steps: ["南瓜蒸熟压泥","拌面粉和牛奶成稠糊","勺入锅最小火摊圆","煎熟不加糖也甜"] },
+    { name: "土豆鲜虾饼", pinyin: "tudouxianxiabing", video: { p: "bili", u: "https://www.bilibili.com/video/av530562451" }, required: ["土豆","虾"],
+    steps: ["土豆蒸熟压泥","虾剁碎拌入土豆泥","整成小饼","小火煎两面定型"] },
+    { name: "小鸡饭团", pinyin: "xiaoji fantuan", video: { p: "bili", u: "https://www.bilibili.com/video/av764688018" }, required: ["大米"], optional: ["海苔","肉松"],
+    steps: ["温米饭拌拌均匀","整成小鸡形状","海苔剪眼睛和嘴","分成小份给宝宝抓握"] },
+    { name: "海苔碎饭团", pinyin: "haisuisuifantuan", video: { p: "bili", u: "https://www.bilibili.com/video/av279471176" }, required: ["大米","海苔"],
+    steps: ["温米饭撒海苔碎和芝麻","手沾水整成饭团","压扁或保持圆形","温凉后食用"] },
+    { name: "小兔饭团", pinyin: "xiaotufantuan", video: { p: "bili", u: "https://www.bilibili.com/video/av117846201866573" }, required: ["大米"], optional: ["肉松","海苔"],
+    steps: ["米饭拌入肉松","整成兔子形状加两只耳朵","海苔剪眼睛","分成小份"] },
+    { name: "烤地瓜", pinyin: "kaodigua", video: { p: "bili", u: "https://www.bilibili.com/video/av117835800121801" }, required: ["红薯"], optional: ["黄油","鸡蛋","芝士","白糖"],
+    steps: ["地瓜表面洗净擦干，不用包锡纸，直接放入空气炸锅（锅底倒少许水）","200度烤20分钟，取出立刻泡进冷水里3分钟——这是好吃的秘密","再次放入空气炸锅200度烤3分钟，糖分析出形成焦糖壳","进阶芝士烤地瓜：烤熟的地瓜加黄油、蛋黄，少量多次加木薯淀粉揉到不粘手，包入芝士团成椭圆形，表面刷蛋液，170度烤20分钟","或调2比1的糖水入锅熬，把烤好的地瓜放进去滚一圈裹糖浆（据视频演示推测为拔丝做法）"] },
+    { name: "罗汉肠", pinyin: "luohanchang", video: { p: "bili", u: "https://www.bilibili.com/video/av117847695034305" }, required: ["猪肉","猪皮","皮蛋","咸蛋黄"], optional: ["肠衣","花椒","八角","桂皮","香叶","干辣椒","葱","姜","生抽","老抽","盐","糖","味精"], grams: {"猪肉":900,"猪皮":100},
+    steps: ["选筋多的肉（上脑肉或梅花肉）切1.5厘米丁，开水下锅焯3分钟，捞出过冷水沥干","肉皮上锅蒸8分钟至熟，刮净内层油脂；皮蛋和咸蛋黄（盖保鲜膜防进水汽）同蒸10分钟，晾凉切好","香料：花椒4克、干辣椒2个、桂皮3克、八角4-6克、香叶10片、姜20克、葱50克切马蹄葱，洗净沥干","锅下30克油、25克白糖小火炒糖色（变黄即止别炒过），下香料煸炒出香，加热水三斤，加酱油、盐、味精、老抽调味，香料捞装入料包","肉丁放锅底、肉皮铺其上、料包置汤中央；汤尝着咸中带微甜即可；盖盖上汽压20分钟（砂锅则更久）","灌入耐高温肠衣（没有就装盆压成型），每根放一个咸蛋黄，棉绳打结；开锅煮8分钟消毒","彻底凉透（隔夜更佳）再拆肠衣斜切，切面花纹漂亮，口感筋道弹牙"] },
+    { name: "炒泡面", pinyin: "chaopaomian", video: { p: "bili", u: "https://www.bilibili.com/video/av117851419581776" }, required: ["方便面","虾","鸡蛋"], optional: ["鱿鱼","香菇","生抽","葱","干辣椒","盐"],
+    steps: ["虾壳下锅用油煎出香，加水没过虾头，中火煮3分钟熬成海鲜高汤","方便面饼煮1分钟焯掉油炸成分，冲凉水降温沥干（余温会让面过烂）","鸡蛋先炒熟盛出；虾仁、鱿鱼、香菇下锅大火炒香","倒入虾壳高汤，加生抽调味，煮开","下面条翻拌让面吸饱汤汁，大火焖炒把汁收进面里","下葱段、干葱（干辣椒）翻匀出锅"] },
+    { name: "盐水猪肝", pinyin: "yanshuizhugan", video: { p: "bili", u: "https://www.bilibili.com/video/av117839340115999" }, required: ["猪肝","陈皮"], optional: ["盐","花椒","八角","桂皮","香叶","干辣椒","蒜","生抽","醋","辣椒油","香油","白芝麻","料酒"],
+    steps: ["猪肝剔除筋络分解成大块，抓洗几遍后清水泡3小时泡出血水（去腥关键）","锅下盐、八角、花椒粒、桂皮、香叶、陈皮、干辣椒小火慢炒激发出香味，香叶炒得微糊就妥","锅里多加凉水，下炒好的香料和盐，下泡好的猪肝，烹花椒酒","保持微沸状态（似开非开）煮30分钟，关火再焖20分钟","料汁：蒜末＋生抽＋老陈醋＋味精＋白糖＋多放辣椒油＋少许藤椒油和香油＋白芝麻，调匀","猪肝捞出切厚片，沾料汁吃，口感细腻不腥不柴"] },
+    { name: "三鲜汤", pinyin: "sanxiantang", video: { p: "bili", u: "https://www.bilibili.com/video/av117829290499970" }, required: ["鸡蛋","香菇","豆腐"], optional: ["海鲜菇","木耳","生菜","火腿肠","虾仁","盐","白胡椒粉","猪油"],
+    steps: ["香菇去根切片、海鲜菇对半切、大木耳撕小片、生菜切段；水豆腐切小块；火腿肠切片；虾仁去虾线备用（菌菇可换成任意喜欢的）","鸡蛋4个直接打入碗中大碗不打散","油比平时炒菜多放些（汤要奶白油脂不能少），可加一勺猪油更香；锅烧到冒烟关火晾1分钟油（防奔油烫人），小火煎蛋至双面金黄，铲成小块","转大火直接冲入热水（喝多少放多少），保持大火煮3分钟让油脂乳化、汤色奶白","下菌菇和豆腐继续大火煮3分钟煮熟，加盐和白胡椒粉调味","最后下生菜烫一下立即出锅"] },
+    { name: "虾仁滑蛋", pinyin: "xiarenhuadan", video: { p: "bili", u: "https://www.bilibili.com/video/av117838182358429" }, required: ["虾仁","鸡蛋"], optional: ["盐","胡椒粉","淀粉","葱"],
+    steps: ["大虾去头、抽虾线、剥壳，平刀开背；清水多淘洗几遍至水清，捞出厨房纸吸干","虾仁加盐、胡椒粉、少许玉米淀粉抓匀，再加一茶匙花生油抓匀封油，冷藏腌制半小时（爽脆Q弹的关键）","一勺玉米淀粉加清水化开成水淀粉；6-8个鸡蛋加盐和淀粉水，同方向快速搅匀","水烧开转小火，虾仁分散下锅，先别翻动，待表面淀粉凝固再轻推，烫约2分钟捞出控水","虾仁倒入蛋液拌匀","重新起锅少油，小火倒蛋液，底部微定型后用锅铲轻推让未凝固蛋液流下，重复至全部凝固（全程小火，别炒老）","关火装盘撒葱花"] },
+    { name: "炒鸡架", pinyin: "chaojijia", video: { p: "bili", u: "https://www.bilibili.com/video/av117836286527954" }, required: ["鸡架","洋葱","蒜"], optional: ["葱","姜","香菜","小米辣","辣椒面","孜然","蚝油","酱油","料酒","盐","白糖","味精","胡椒粉","花椒面","香油"],
+    steps: ["鸡架冷水下锅，开锅计时煮15分钟（要更酥烂煮20分钟），捞出过凉水晾五六分钟","鸡架用手撕成小块（别撕太碎），鸡腱去掉","蒜剁成米粒状；葱50克切马蹄葱；姜切豆瓣片15克；香菜切一寸段；小米辣斜切;洋葱切条","碗汁：蚝油20克、酱油15-20克、料酒25克、味精10克、盐10克、白糖10克（提鲜别贪甜）、胡椒粉、花椒面、少许香油，搅匀","烧油（下块葱花冒泡即油温合适），鸡架下锅炸香","洋葱小米辣先下锅煸炒，下葱姜蒜煸1-2分钟出香","下碗汁（下锅前再搅匀），散开鸡架，撒辣椒面、孜然粉约6克和香菜，翻匀出锅"] },
+    { name: "苹果酸奶布丁", pinyin: "pingguosuannaibuding", video: { p: "bili", u: "https://www.bilibili.com/video/av117857526486981" }, required: ["苹果","鸡蛋"], optional: ["酸奶","油"],
+    steps: ["苹果一个不去皮直接切薄片","鸡蛋一个打散，倒入一包酸奶充分搅匀","烤碗喷一点点油防粘，铺上苹果片，倒入酸奶蛋液","空气炸锅165度先烤10分钟，再转140度烤10分钟","脱模用硅胶铲沿碗边划一圈即可；苹果软糯、蛋香果香，适合秋冬下午加餐"] },
+    { name: "三文鱼豆腐饼", pinyin: "sanwenyudoufubing", video: { p: "bili", u: "https://www.bilibili.com/video/av117816640477410" }, required: ["三文鱼","豆腐","鸡蛋"], optional: ["青菜","小葱","淀粉"],
+    steps: ["三文鱼切小粒，豆腐压成泥","加青菜碎、小葱花、一勺淀粉、一个鸡蛋搅拌均匀","团成小饼，最小火下锅两面各煎约2分钟至熟","口感软嫩鲜香，适合出牙期宝宝当手指食物"] },
+    { name: "猪肝粉花卷", pinyin: "zhuganfenhuajuan", video: { p: "bili", u: "https://www.bilibili.com/video/av117816640477410" }, required: ["面粉","猪肝"], optional: ["酵母","温水"],
+    steps: ["猪肝弄成细粉（视频仅一句带过，具体做法按-common-常识补全，推测）","面粉加酵母水和成软硬适中的面团，揉入猪肝粉，醒发至两倍大","擀开刷油撒少量猪肝粉，卷起切剂子拧成花卷","二次醒发15分钟，水开上锅大火蒸15-20分钟，焖3分钟再开盖"] },
+    { name: "酱烧牛肋条", pinyin: "jiangshaoniuriaotiao", video: { p: "bili", u: "https://www.bilibili.com/video/av117847577599371" }, required: ["牛肉","姜"], optional: ["葱","淀粉","生抽","糖"],
+    steps: ["牛肋条冷水下锅，放两片姜，水开撇净血沫捞出（吃的就是肉香，别的不用放）","高压锅上气压15分钟至软烂；没有高压锅用砂锅、炖锅时间加长","取出切成块","调碗汁（推测：生抽＋糖＋少量清水调匀，视频未细说配比）","葱花炝锅，倒入一半碗汁，下牛肉稍微煨5分钟","剩下一半碗汁加玉米淀粉勾芡，淋在牛肉上出锅"] },
+
+    { name: "铜锣烧", pinyin: "tongluoshao", video: { p: "bili", u: "https://www.bilibili.com/video/av117857895584005" }, required: ["面粉","鸡蛋"], optional: ["牛奶","糖","蜂蜜","盐","泡打粉","糯米粉","红豆","黄油","淡奶油","奶油奶酪","巧克力","蓝莓酱"],
+    steps: ["全蛋加糖40克、盐2克、少许蜂蜜，打至提起画8字不消失的大气泡泡状态","加牛奶，拌入低筋面粉＋15克糯米粉（更Q弹）＋泡打粉，过筛搅匀成面糊（面糊再过一遍筛更细腻）","不粘平底锅全程小火，面糊从中间倒入，一锅只烙一个；表面冒密集小泡即可翻面","馅一：红豆——红豆煮烂压成豆沙，加炼乳和黄油炒至成团（奶香更浓）","馅二：奶酪馅——奶油奶酪加糖粉打顺滑，可分四份调蓝莓、抹茶、巧克力、柚子口味；巧克力口味加融化的巧克力和泡软吉利丁搅匀，过筛入模冷藏成奶冻","两片饼夹馅：馅抹在饼中间厚边缘薄，合起轻压收口；冷藏后口感更好"] },
+
 ];
+
+// ===== 儿童餐叠加层（v0.13.0）=====
+// 键=菜名（与 RECIPES 主键一致）。ok:1 才进儿童池；缺省=未核对，不进。
+// ages: toddler/preschool/school；spice: 0/1/2；soft:1=软质；note=家长提示。
+var KIDS = {
+  "番茄炒鸡蛋": { ok:1, ages:["preschool","school"], spice:0, soft:1, note:"番茄去皮切小丁，煮软一点", date:"2026-12-26" },
+  "黄瓜炒鸡蛋": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "丝瓜炒鸡蛋": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "西葫芦炒鸡蛋": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "秋葵炒鸡蛋": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"秋葵切小段", date:"2026-12-26" },
+  "鸡蛋羹": { ok:1, ages:["baby","toddler","preschool","school"], spice:0, soft:1, note:"蒸好后试温再喂", date:"2026-12-26" },
+  "鸡蛋饼": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"切条便于抓握", date:"2026-12-26" },
+  "番茄鸡蛋面": { ok:1, ages:["preschool","school"], spice:0, soft:1, note:"面条煮软剪短", date:"2026-12-26" },
+  "西红柿鸡蛋汤": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "紫菜蛋花汤": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "蛋炒饭": { ok:1, ages:["school"], spice:0, soft:0, date:"2026-12-26" },
+  "白菜炖豆腐": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "红烧豆腐": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "地三鲜": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "番茄菜花": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "小米南瓜粥": { ok:1, ages:["baby","toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "南瓜粥": { ok:1, ages:["baby","toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "紫薯大米粥": { ok:1, ages:["baby","toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "白粥": { ok:1, ages:["baby","toddler","preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "土豆泥": { ok:1, ages:["baby","toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "蒸红薯": { ok:1, ages:["baby","toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "水煮玉米": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"切段或剥粒防噎", date:"2026-12-26" },
+  "冬瓜排骨汤": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "玉米排骨汤": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "西兰花炒虾仁": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"虾仁切小段", date:"2026-12-26" },
+  "清蒸鲈鱼": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"仔细挑鱼刺", date:"2026-12-26" },
+  "香煎鳕鱼": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"确认无刺", date:"2026-12-26" },
+  "香菇炖鸡": { ok:1, ages:["preschool","school"], spice:0, soft:1, note:"鸡肉去骨切小块", date:"2026-12-26" },
+  "糙米糊": { ok:1, ages:["baby"], spice:0, soft:1, note:"初次1–2小勺试敏", date:"2026-12-26" },
+  "胡萝卜泥": { ok:1, ages:["baby"], spice:0, soft:1, note:"初次一小勺观察过敏", date:"2026-12-26" },
+  "西兰花泥": { ok:1, ages:["baby"], spice:0, soft:1, note:"过筛更细", date:"2026-12-26" },
+  "菠菜泥": { ok:1, ages:["baby"], spice:0, soft:1, note:"焯水去草酸", date:"2026-12-26" },
+  "蛋黄泥": { ok:1, ages:["baby"], spice:0, soft:1, note:"从1/8个蛋黄起逐步加", date:"2026-12-26" },
+  "贝贝南瓜泥": { ok:1, ages:["baby"], spice:0, soft:1, note:"不加水不加奶", date:"2026-12-26" },
+  "猪肝泥": { ok:1, ages:["baby"], spice:0, soft:1, note:"补铁一周1–2次", date:"2026-12-26" },
+  "肉末粥": { ok:1, ages:["baby"], spice:0, soft:1, note:"肉剁细防噎", date:"2026-12-26" },
+  "鸡肉丸": { ok:1, ages:["baby"], spice:0, soft:1, note:"小月龄对半切", date:"2026-12-26" },
+  "鱼泥": { ok:1, ages:["baby"], spice:0, soft:1, note:"仔细挑刺", date:"2026-12-26" },
+  "宝宝馄饨": { ok:1, ages:["baby","preschool"], spice:0, soft:1, note:"小月龄对半切", date:"2026-12-26" },
+  "胡萝卜手指条": { ok:1, ages:["baby"], spice:0, soft:0, note:"全程看护", date:"2026-12-26" },
+  "南瓜手指条": { ok:1, ages:["baby"], spice:0, soft:0, note:"无蛋版蛋敏可吃", date:"2026-12-26" },
+  "雪梨松饼": { ok:1, ages:["baby"], spice:0, soft:1, note:"初次少量试敏", date:"2026-12-26" },
+  "西红柿炖牛腩": { ok:1, ages:["preschool","school"], spice:0, soft:1, note:"炖到软烂切小块", date:"2026-12-26" },
+  "胡萝卜炖牛肉": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "土豆炖牛肉": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "莲藕排骨汤": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "珍珠丸子": { ok:1, ages:["preschool","school"], spice:0, soft:1, note:"糯米提前泡", date:"2026-12-26" },
+  "扬州炒饭": { ok:1, ages:["school"], spice:0, soft:0, date:"2026-12-26" },
+  "西红柿打卤面": { ok:1, ages:["preschool","school"], spice:0, soft:1, note:"卤汁咸淡按口味减", date:"2026-12-26" },
+  "南瓜饼": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"少油煎", date:"2026-12-26" },
+  "白菜豆腐汤": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "绿豆汤": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, note:"少糖或不加糖", date:"2026-12-26" },
+  "红枣银耳羹": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "冰糖银耳羹": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "菠菜猪肝汤": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, note:"补铁", date:"2026-12-26" },
+  "鲫鱼豆腐汤": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"鱼刺仔细挑", date:"2026-12-26" },
+  "蒜蓉西兰花": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "鸡蛋炒馒头丁": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "芝士焗玉米": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"玉米粒硬，小宝宝剥粒", date:"2026-12-26" },
+  "松仁玉米": { ok:1, ages:["school"], spice:0, soft:0, note:"整粒坚果防噎", date:"2026-12-26" },
+  "家庭肉包子": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "白切鸡": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "咖喱鸡": { ok:1, ages:["school"], spice:1, soft:1, note:"咖喱选微辣", date:"2026-12-26" },
+  "咖喱牛肉": { ok:1, ages:["school"], spice:1, soft:1, date:"2026-12-26" },
+  "红烧狮子头": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "燕麦粥": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "豆浆粥": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "黑芝麻米糊": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "熟番茄酸奶": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, note:"酸奶选无糖", date:"2026-12-26" },
+  "干贝蒸蛋": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "羊肚菌蒸蛋": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "海鲜菇豆腐汤": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "小葱拌豆腐": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "白灼虾": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"虾切段", date:"2026-12-26" },
+  "橄榄油煎虾": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "鱼头豆腐汤": { ok:1, ages:["preschool","school"], spice:0, soft:1, note:"鱼刺多挑净", date:"2026-12-26" },
+  "咸蛋蒸肉饼": { ok:1, ages:["preschool","school"], spice:0, soft:1, date:"2026-12-26" },
+  "拍黄瓜": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "玉子烧": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"切小块", date:"2026-12-26" },
+  "胡萝卜鸡蛋饼": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "宝宝小餐包": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"撕小块", date:"2026-12-26" },
+  "鲜虾饼": { ok:1, ages:["baby","toddler"], spice:0, soft:1, note:"切小块防噎", date:"2026-12-26" },
+  "鲜虾时蔬粥": { ok:1, ages:["baby","toddler"], spice:0, soft:1, date:"2026-12-26" },
+  "山药蒸糕": { ok:1, ages:["baby","toddler"], spice:0, soft:1, date:"2026-12-26" },
+  "鳕鱼时蔬饼": { ok:1, ages:["baby","toddler"], spice:0, soft:1, date:"2026-12-26" },
+  "奶香南瓜软饼": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, date:"2026-12-26" },
+  "土豆鲜虾饼": { ok:1, ages:["toddler","preschool"], spice:0, soft:1, note:"切小块", date:"2026-12-26" },
+  "小鸡饭团": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"做小份", date:"2026-12-26" },
+  "海苔碎饭团": { ok:1, ages:["preschool","school"], spice:0, soft:0, date:"2026-12-26" },
+  "小兔饭团": { ok:1, ages:["preschool","school"], spice:0, soft:0, note:"做小份", date:"2026-12-26" },
+  "苹果酸奶布丁": {"ok":1,"ages":["toddler","preschool","school"],"spice":0,"soft":1,"note":"适合1岁+，切小块防噎","date":"2026-12-29"},
+  "三文鱼豆腐饼": {"ok":1,"ages":["toddler"],"spice":0,"soft":1,"note":"15月+，煎软切条便于抓握","date":"2026-12-29"},
+  "猪肝粉花卷": {"ok":1,"ages":["toddler","preschool"],"spice":0,"soft":1,"note":"切小块","date":"2026-12-29"},
+  "酱烧牛肋条": {"ok":1,"ages":["preschool","school"],"spice":0,"soft":1,"note":"炖烂切小块","date":"2026-12-29"},
+  "铜锣烧": {"ok":1,"ages":["preschool","school"],"spice":0,"soft":0,"note":"切小块，注意糖分","date":"2026-12-29"},
+
+};
+var ALLERGEN_NAMES = { egg:"蛋", milk:"奶", peanut:"花生", tnut:"坚果", soy:"大豆", gluten:"麸质", fish:"鱼", shellfish:"甲壳类", sesame:"芝麻" };
+var ALLERGEN_MAP = {
+  "鸡蛋":["egg"], "牛奶":["milk"], "酸奶":["milk"],
+  "花生":["peanut"], "腰果":["tnut"], "松子":["tnut"],
+  "豆腐":["soy"], "冻豆腐":["soy"], "豆腐皮":["soy"], "千张":["soy"], "豆干":["soy"], "酱油":["soy"], "豆瓣酱":["soy"], "黄豆酱":["soy"], "腐乳":["soy"],
+  "面粉":["gluten"], "面条":["gluten"], "面包":["gluten"], "馒头":["gluten"],
+  "鱼":["fish"], "鲈鱼":["fish"], "鲫鱼":["fish"], "鲤鱼":["fish"], "带鱼":["fish"], "黄花鱼":["fish"], "三文鱼":["fish"], "鳕鱼":["fish"],
+  "虾":["shellfish"], "虾仁":["shellfish"], "扇贝":["shellfish"], "生蚝":["shellfish"], "蛤蜊":["shellfish"], "青口":["shellfish"], "蟹":["shellfish"], "鱿鱼":["shellfish"], "墨鱼":["shellfish"], "干贝":["shellfish"], "虾米":["shellfish"], "虾皮":["shellfish"],
+  "白芝麻":["sesame"], "黑芝麻":["sesame"], "芝麻酱":["sesame"]
+};
+function deriveAllergens(r) {
+  var out = {};
+  reqOf(r).concat(r && r.optional ? r.optional : []).forEach(function (x) {
+    (ALLERGEN_MAP[x] || []).forEach(function (c) { out[c] = 1; });
+  });
+  return Object.keys(out).map(function (c) { return ALLERGEN_NAMES[c] || c; });
+}
+function kidMeta(nm) { return KIDS[nm] || null; }
+function kidsOk(nm) { var k = KIDS[nm]; return !!(k && k.ok === 1); }
+var KID_AGE_LABELS = { baby:"辅食 6–24 月", toddler:"幼儿 1–3 岁", preschool:"学前 3–6 岁", school:"学龄 6–12 岁" };
+var SPICE_LABELS = ["不辣","微辣","辣"];
+function childrenPool(store, age, excl) {
+  return allRecipes(store).filter(function (r) {
+    var k = KIDS[r.name];
+    if (!k || k.ok !== 1) return false;
+    if (age && (k.ages || []).indexOf(age) < 0) return false;
+    if (excl && excl.length) {
+      var al = deriveAllergens(r);
+      for (var i = 0; i < excl.length; i++) { if (al.indexOf(excl[i]) >= 0) return false; }
+    }
+    return true;
+  });
+}
+function kidBadgesHtml(r) {
+  var k = KIDS[r.name];
+  if (!k || k.ok !== 1) return "";
+  var h = '<span class="badge kid">儿童餐</span>';
+  h += '<span class="badge kid">' + (k.ages || []).map(function (a) { return KID_AGE_LABELS[a] || a; }).join("、") + '</span>';
+  if (typeof k.spice === "number") h += '<span class="badge kid">' + SPICE_LABELS[k.spice] + '</span>';
+  return h;
+}
+function kidInfoHtml(r) {
+  var k = KIDS[r.name];
+  if (!k || k.ok !== 1) return "";
+  var al = deriveAllergens(r);
+  return '<div class="kidinfo"><b>过敏原：</b>' + (al.length ? al.join("、") + "（按配料表推断）" : "未检出常见过敏原（按配料表推断）") +
+    (k.soft ? '；<b>质地：</b>软质' : '') +
+    (k.note ? '；<b>家长提示：</b>' + k.note : '') +
+    '；<b>核对：</b>' + (k.date || "未注明") + '，厨宝核对，仅供参考</div>';
+}
 
 // ===== 纯逻辑区（可单测）=====
 var CUSTOM_KEY = "my_recipes_v1";
@@ -895,10 +1247,10 @@ function ingredientIndex(store) {
   });
 }
 
-function evaluate(items, store) {
+function evaluate(items, store, candidates) {
   var set = {};
   items.forEach(function (x) { set[norm(x)] = 1; });
-  var rows = allRecipes(store).map(function (r) {
+  var rows = (candidates || allRecipes(store)).map(function (r) {
     var missing = reqOf(r).filter(function (x) { return !set[x]; });
     var used = reqOf(r).length - missing.length;
     return { r: r, missing: missing, used: used, complete: missing.length === 0,
@@ -1187,9 +1539,12 @@ if (typeof document !== "undefined" && document.getElementById) {
       QUICK.push(c);
       var b = document.createElement("button");
       b.className = "chip"; b.textContent = c;
+      b.setAttribute("aria-pressed", "false");
       b.onclick = function () {
         picked[c] = !picked[c];
         b.className = picked[c] ? "chip on" : "chip";
+        b.setAttribute("aria-pressed", picked[c] ? "true" : "false");
+        updateTokens();
         syncInput();
         render(parseInput($input.value));
       };
@@ -1197,6 +1552,30 @@ if (typeof document !== "undefined" && document.getElementById) {
       $chips.appendChild(b);
     });
   });
+  var $tokens = document.getElementById("tokens");
+  function updateTokens() {
+    var ks = QUICK.filter(function (q) { return picked[q]; });
+    if (!ks.length) { $tokens.hidden = true; $tokens.innerHTML = ""; return; }
+    $tokens.hidden = false;
+    $tokens.innerHTML = ks.map(function (q) {
+      return '<button type="button" class="token" data-q="' + q + '" aria-label="移除' + q + '">' + q + ' ✕</button>';
+    }).join("");
+  }
+  $tokens.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest(".token") : null;
+    if (!t) return;
+    var q = t.getAttribute("data-q");
+    picked[q] = false;
+    for (var i = 0; i < chipButtons.length; i++) {
+      if (QUICK[i] === q) { chipButtons[i].className = "chip"; chipButtons[i].setAttribute("aria-pressed", "false"); }
+    }
+    updateTokens(); syncInput(); render(parseInput($input.value));
+  });
+  var $more = document.getElementById("chips-more");
+  $more.onclick = function () {
+    var collapsed = $chips.classList.toggle("collapsed");
+    $more.textContent = collapsed ? "查看更多食材 ▾" : "收起快捷食材 ▴";
+  };
   function syncInput() {
     var toks = $input.value.split(/[、，,\s]+/).filter(function (t) { return t; });
     var rest = toks.filter(function (t) { return QUICK.indexOf(t) < 0; });
@@ -1205,18 +1584,33 @@ if (typeof document !== "undefined" && document.getElementById) {
     keep.concat(rest).forEach(function (t) { if (!seen[t]) { seen[t] = 1; all.push(t); } });
     $input.value = all.join("、");
   }
-  document.getElementById("search").onclick = function () { render(parseInput($input.value)); };
+  document.getElementById("search").onclick = function () {
+    var items = parseInput($input.value);
+    if (!items.length) {
+      if (window.__toast) window.__toast("先选几样食材再找菜：点上面的食材块，或在输入框打字");
+      try { $input.focus(); } catch (e) {}
+      return;
+    }
+    render(items);
+  };
   document.getElementById("clear").onclick = function () {
     $input.value = ""; picked = {};
-    chipButtons.forEach(function (b) { b.className = "chip"; });
+    chipButtons.forEach(function (b) { b.className = "chip"; b.setAttribute("aria-pressed", "false"); });
+    updateTokens();
     $result.innerHTML = "";
+    if (window.__toast) window.__toast("已清空食材");
   };
   document.getElementById("lucky").onclick = function () {
-    var res = evaluate(parseInput($input.value), STORE);
+    var kidsPool = CHANNEL === "kids" ? childrenPool(STORE, KIDS_STATE.age, KIDS_STATE.excl) : null;
+    if (kidsPool) kstat("kids_lucky");
+    var res = evaluate(parseInput($input.value), STORE, kidsPool);
     var pool = res.matches.length ? res.matches : [];
+    if (!pool.length && kidsPool) {
+      pool = kidsPool.slice(0, 8).map(function (r) { return { r: r, missing: reqOf(r), used: 0, complete: false, optional: r.optional || [], optHave: [] }; });
+    }
     if (!pool.length) { $result.innerHTML = '<div class="card"><div class="tip">先输入食材，才能测手气。</div></div>'; return; }
     var pick = pool[Math.floor(Math.random() * Math.min(pool.length, 3))];
-    $result.innerHTML = '<div class="card"><div class="name">🎲 就它了：' + pick.r.name + '</div>' + missLine(pick) + stepsHtml(pick) + '</div>';
+    $result.innerHTML = '<div class="card"><div class="name">🎲 就它了：' + pick.r.name + (CHANNEL === "kids" ? kidBadgesHtml(pick.r) : "") + '</div>' + missLine(pick) + stepsHtml(pick) + (CHANNEL === "kids" ? kidInfoHtml(pick.r) : "") + '</div>';
   };
   function missLine(x) {
     var badge = x.custom ? '<span class="badge mine">我的</span>' : "";
@@ -1226,20 +1620,22 @@ if (typeof document !== "undefined" && document.getElementById) {
   function stepsHtml(x) {
     var v = "";
     if (x.r.video && x.r.video.u) {
-      v = '<div class="tip" style="margin-top:6rpx">📺 <a href="' + biliEmbed(x.r.video.u) +
+      var ev = biliEmbed(x.r.video.u);
+      v = '<div class="tip" style="margin-top:6px">📺 <a href="' + ev +
         '" target="_blank">看教程视频（' + (x.r.video.p === "bili" ? "B 站" : "抖音") +
-        '，新窗口打开；手机上复制链接打开对应 App 会自动弹窗）</a></div>';
+        '<span class="owner" data-bvid="' + bvidOf(ev) + '"></span>）</a></div>';
     }
     var alts = (x.r.alts || []).filter(function (a) { return a && a.u; });
     alts.forEach(function (a) {
-      v += '<div class="tip" style="margin-top:6rpx">📺 <a href="' + biliEmbed(a.u) +
+      var av = biliEmbed(a.u);
+      v += '<div class="tip" style="margin-top:6px">📺 <a href="' + av +
         '" target="_blank">' + (a.label || "换一种做法") + '教程（' +
-        (a.p === "bili" ? "B 站" : "抖音") + '，新窗口打开）</a></div>';
+        (a.p === "bili" ? "B 站" : "抖音") + '<span class="owner" data-bvid="' + bvidOf(av) + '"></span>）</a></div>';
     });
     var hasSteps = (x.r.steps && x.r.steps.length) ||
       alts.some(function (a) { return a.steps && a.steps.length; });
     if (!hasSteps) return v;
-    var html = '<div class="steps-toggle">▾ 点开看做法</div><div class="steps">';
+    var html = '<div class="steps-toggle">▾ 点开看做法</div><div class="steps">' + v;
     if (x.r.steps && x.r.steps.length) {
       if (alts.length) html += '<b>做法一</b><br>';
       html += x.r.steps.map(function (s, i) { return (i + 1) + ". " + s; }).join("<br>");
@@ -1251,7 +1647,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       html += a.steps.map(function (s, i) { return (i + 1) + ". " + s; }).join("<br>");
     });
     html += '</div>';
-    return v + html;
+    return html;
   }
   function mineFormHtml() {
     return '<details class="mine-form"><summary>✏️ 自定义食谱（把你的拿手菜存进来）</summary>' +
@@ -1262,25 +1658,101 @@ if (typeof document !== "undefined" && document.getElementById) {
       '<div class="btns"><button class="main" id="my-save">存进我的食谱</button></div>' +
       '</details>';
   }
-  function render(items) {
+  // ===== 频道状态（v0.13.0）=====
+  var CHANNEL_KEY = "channel_v1";
+  var KIDS_STATE_KEY = "kids_state_v1";
+  var KSTATS_KEY = "kstat" + "s_v1";
+  function loadChannel() { try { return window.localStorage.getItem(CHANNEL_KEY) === "kids" ? "kids" : "adult"; } catch (e) { return "adult"; } }
+  function loadKidsState() {
+    var st = { age: "preschool", excl: [] };
+    try {
+      var raw = window.localStorage.getItem(KIDS_STATE_KEY);
+      if (raw) {
+        var v = JSON.parse(raw);
+        if (v && typeof v === "object") {
+          if (KID_AGE_LABELS[v.age]) st.age = v.age;
+          if (Array.isArray(v.excl)) st.excl = v.excl;
+        }
+      }
+    } catch (e) {}
+    return st;
+  }
+  var CHANNEL = loadChannel();
+  var KIDS_STATE = loadKidsState();
+  function saveKidsState() { try { window.localStorage.setItem(KIDS_STATE_KEY, JSON.stringify(KIDS_STATE)); } catch (e) {} }
+  function saveChannel() { try { window.localStorage.setItem(CHANNEL_KEY, CHANNEL); } catch (e) {} }
+  function kstat(ev) {
+    try {
+      var v = {};
+      var raw = window.localStorage.getItem(KSTATS_KEY);
+      if (raw) v = JSON.parse(raw) || {};
+      v[ev] = (v[ev] || 0) + 1;
+      window.localStorage.setItem(KSTATS_KEY, JSON.stringify(v));
+    } catch (e) {}
+  }
+  function applyChannelUI() {
+    var btns = document.querySelectorAll("#chanbar .chan");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].className = "chan" + (btns[i].getAttribute("data-chan") === CHANNEL ? " on" : "");
+    }
+    var kb = document.getElementById("kidbar");
+    if (kb) kb.style.display = CHANNEL === "kids" ? "" : "none";
+    var sb = document.getElementById("search");
+    if (sb) sb.textContent = CHANNEL === "kids" ? "找儿童餐" : "找菜";
+  }
+  function render(items, noScroll) {
+    var kids = CHANNEL === "kids";
+    if (kids) kstat("kids_search");
     if (!items.length) {
-      $result.innerHTML = '<div class="empty">先输入你手头有的食材（油、盐、水不算）。</div>';
+      if (kids) {
+        var kpool = childrenPool(STORE, KIDS_STATE.age, KIDS_STATE.excl);
+        if (kpool.length) {
+          var day = Math.floor(Date.now() / 86400000);
+          var picks = [];
+          for (var ki = 0; picks.length < 6 && ki < kpool.length; ki++) picks.push(kpool[(day + ki) % kpool.length]);
+          var khtml = '<div class="card"><div class="name">🧒 今日儿童餐灵感</div>' +
+            '<div class="tip">从 ' + kpool.length + ' 道已核对儿童餐里按「' + KID_AGE_LABELS[KIDS_STATE.age] + '」随机挑 6 道，每天换一批。</div></div>';
+          picks.forEach(function (r) {
+            khtml += '<div class="rpitem"><div class="rphead"><div class="rpt"><b>' + r.name + '</b>' + kidBadgesHtml(r) + '</div>' + favBtnHtml(r.name) + '</div>' +
+              '<div class="tip">需要：' + reqOf(r).join("、") + '</div>' +
+              kidInfoHtml(r) +
+              (r.video && r.video.u ? (function () {
+                var ev2 = biliEmbed(r.video.u);
+                return '<div class="steps-toggle">📺 点开看教程视频</div><div class="steps"><div class="tip">📺 <a href="' + ev2 + '" target="_blank">看教程视频（B 站<span class="owner" data-bvid="' + bvidOf(ev2) + '"></span>）</a></div></div>';
+              })() : '') +
+              '<div class="cardops"><span class="qwrap">' + dishControlsHtml(r.name) + '</span></div>' +
+              '</div>';
+          });
+          $result.innerHTML = khtml;
+          return;
+        }
+        $result.innerHTML = '<div class="placeholder">🍳 这个年龄档还没有已核对的儿童餐，换个年龄组试试</div>';
+        return;
+      }
+      $result.innerHTML = '<div class="placeholder">🍳 先输入你手头有的食材（油、盐、水不算），这里会列出能做的菜</div>';
       return;
     }
-    var res = evaluate(items, STORE);
+    var pool = kids ? childrenPool(STORE, KIDS_STATE.age, KIDS_STATE.excl) : null;
+    var res = evaluate(items, STORE, pool);
     var html = "";
     if (res.matches.length) {
       var shown = res.matches.slice(0, 8);
       var rest = res.matches.slice(8);
       shown.forEach(function (x) {
-        html += '<div class="card"><div class="cardhead"><div class="name">' + x.r.name + missLine(x) + '</div>' +
+        var reqAll = reqOf(x.r);
+        var ownedN = reqAll.filter(function (r) { return items.indexOf(r) >= 0; }).length;
+        var pct = reqAll.length ? Math.round(ownedN * 100 / reqAll.length) : 100;
+        html += '<div class="card"><div class="cardhead"><div class="name">' + x.r.name + (kids ? kidBadgesHtml(x.r) : "") + missLine(x) +
+          '<span class="badge match">匹配 ' + pct + '%</span></div>' +
           favBtnHtml(x.r.name) + '</div>' +
           '<div class="cardops"><span class="qwrap">' + dishControlsHtml(x.r.name) + '</span></div>' +
           '<div class="usedline">用得上你这些：' + reqOf(x.r).filter(function (r) { return items.indexOf(r) >= 0; }).join("、") + '</div>' +
-          (x.optional.length ? '<div class="optline">可选加：' + x.optional.join("、") +
-            (x.optHave.length ? '（你已有：' + x.optHave.join("、") + '）' : '') + '</div>' : '') +
-          stepsHtml(x) +
-          '</div>';
+          (x.r.grams && Object.keys(x.r.grams).length ? '<div class="tip">参考用量：' + Object.keys(x.r.grams).map(function (gk) { return gk + " " + x.r.grams[gk] + "g"; }).join("、") + '</div>' : '') +
+      (x.optional.length ? '<div class="optline">可选加：' + x.optional.join("、") +
+        (x.optHave.length ? '（你已有：' + x.optHave.join("、") + '）' : '') + '</div>' : '') +
+      stepsHtml(x) +
+      (kids ? kidInfoHtml(x.r) : "") +
+      '</div>';
       });
       if (rest.length) {
         html += '<details><summary>还有 ' + rest.length + ' 道沾边的菜（点开）</summary>' +
@@ -1294,7 +1766,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     } else {
       // R5 落空留门（顺序：提示 → 门 → 自定义食谱 → 查看所有食谱）
       html += '<div class="card"><div class="name">没有找到能直接做的菜</div>' +
-        '<div class="tip">别急，看看下面这些路子。</div></div>';
+        '<div class="tip">别急，看看下面这些路子。' + (kids ? '（儿童餐不自动放宽年龄和过敏原条件）' : '') + '</div></div>';
       res.doors.forEach(function (x) {
         html += '<div class="door">💡 再加一味「' + x.missing[0] + '」，就能做「' + x.r.name + '」</div>';
       });
@@ -1307,9 +1779,9 @@ if (typeof document !== "undefined" && document.getElementById) {
       // 自定义食谱（用户裁定位置：门之下、全部食谱之上）
       html += mineFormHtml();
       // 查看所有食谱（含自定义，自定义可删）
-      var all = allRecipes(STORE);
+      var all = kids ? childrenPool(STORE, KIDS_STATE.age, KIDS_STATE.excl) : allRecipes(STORE);
       var customCount = loadCustom(STORE).length;
-      html += '<details><summary>库里全部 ' + all.length + ' 道菜' + (customCount ? '（含你的 ' + customCount + ' 道）' : '') + '</summary>' +
+      html += '<details><summary>' + (kids ? '已核对的儿童餐 ' + all.length + ' 道' : '库里全部 ' + all.length + ' 道菜' + (customCount ? '（含你的 ' + customCount + ' 道）' : '')) + '</summary>' +
         all.map(function (r, i) {
           var isCustom = r.custom ? true : false;
           var idx = -1;
@@ -1326,10 +1798,14 @@ if (typeof document !== "undefined" && document.getElementById) {
           document.getElementById("my-name").value,
           document.getElementById("my-ing").value,
           document.getElementById("my-steps").value);
-        if (r.ok) { render(parseInput($input.value)); }
+        if (r.ok) { if (window.__toast) window.__toast("自定义菜谱已保存"); render(parseInput($input.value)); }
         else { alert(r.msg); }
       };
     }
+    if (!noScroll) {
+      try { $result.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) { window.scrollTo(0, $result.offsetTop); }
+    }
+    fillOwners($result);
   }
   // 加菜决策：有"正在加菜"的顿→进那顿；只有一顿→进那顿；一顿都没有→建今天当前饭点那顿；
   // 多于一顿→返回 false，交给选择器让用户选
@@ -1396,6 +1872,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     var favNm = t.getAttribute ? t.getAttribute("data-fav") : null;
     if (favNm) {
       var nowFav = toggleFav(favNm);
+      if (window.__toast) window.__toast(nowFav ? "已收藏" : "已取消收藏");
       var favBtns = document.querySelectorAll('.favbtn[data-fav="' + favNm + '"]');
       for (var bi = 0; favBtns.length > bi; bi++) {
         favBtns[bi].className = "favbtn" + (nowFav ? " fav" : "");
@@ -1484,7 +1961,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     }
     if (t.closest && t.closest(".steps")) return;
     if (t.closest && t.closest("details") && !t.closest(".card")) return;
-    var card = t.closest ? t.closest(".card") : null;
+    var card = t.closest ? (t.closest(".card") || t.closest(".rpitem")) : null;
     if (!card) return;
     var s = card.querySelector(".steps");
     if (s) s.classList.toggle("show");
@@ -1493,16 +1970,35 @@ if (typeof document !== "undefined" && document.getElementById) {
   var $panel = document.getElementById("panel");
   var $panelTitle = document.getElementById("panel-title");
   var $panelBody = document.getElementById("panel-body");
+  var panelLastFocus = null, panelScrollY = 0;
   function openPanel(title, bodyHtml) {
+    panelLastFocus = document.activeElement;
+    panelScrollY = window.scrollY || 0;
     $panelTitle.textContent = title;
     $panelBody.innerHTML = bodyHtml;
+    fillOwners($panelBody);
     $panel.className = "open";
+    document.body.style.overflow = "hidden";
+    $panel.scrollTop = 0;
+    var pc = document.getElementById("panel-close");
+    if (pc && pc.focus) pc.focus();
   }
-  function closePanel() { $panel.className = ""; }
-  document.getElementById("panel-close").onclick = function () {
+  function closePanel() {
+    $panel.className = "";
+    document.body.style.overflow = "";
+    window.scrollTo(0, panelScrollY);
+    if (panelLastFocus && panelLastFocus.focus) { try { panelLastFocus.focus(); } catch (e) {} }
+  }
+  function closePanelFull() {
     if (ingPickMode) { ingPickMode = false; clearPickSel(); }
     closePanel();
-  };
+  }
+  document.getElementById("panel-close").onclick = closePanelFull;
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Escape" || e.key === "Esc") && $panel.className === "open") {
+      e.preventDefault(); closePanelFull();
+    }
+  });
   document.getElementById("btn-ingredients").onclick = function () {
     ingPickMode = false;
     renderIngPanel();
@@ -1530,7 +2026,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       mine.forEach(function (name) {
         html += '<div class="ingrow"><span>' + name + '</span>' +
           '<button class="ingadd' + (pickSel[name] ? ' sel' : '') + '" data-n="' + name + '">' +
-          (pickSel[name] ? '已选' : '加') + '</button></div>';
+          (pickSel[name] ? '✓ 已加入' : '加') + '</button></div>';
       });
     }
     INGREDIENT_CATALOG.forEach(function (g) {
@@ -1541,7 +2037,7 @@ if (typeof document !== "undefined" && document.getElementById) {
         html += '<div class="ingrow"><span>' + name +
           (c ? '（' + c + ' 道菜用到）' : '（还没菜用到）') + '</span>' +
           '<button class="ingadd' + (pickSel[name] ? ' sel' : '') + '" data-n="' + name + '">' +
-          (pickSel[name] ? '已选' : '加') + '</button></div>';
+          (pickSel[name] ? '✓ 已加入' : '加') + '</button></div>';
       });
     });
     if (ingPickMode) {
@@ -1581,13 +2077,25 @@ if (typeof document !== "undefined" && document.getElementById) {
   }
   function renderAllPanel() {
     var all = allRecipes(STORE);
-    var html = '<input type="text" id="rp-filter" placeholder="搜菜名或食材，如：豆腐">' +
+    var html = '<div class="filterbar"><button type="button" id="all-kids" class="kchip' + (allKidOnly ? " on" : "") + '">只看儿童餐</button>' +
+      (allKidOnly ? ["baby", "toddler", "preschool", "school"].map(function (a) {
+        return '<button type="button" class="kchip' + (allKidAge === a ? " on" : "") + '" data-kage="' + a + '">' + KID_AGE_LABELS[a] + '</button>';
+      }).join("") : "") +
+      '</div>' +
+      '<input type="text" id="rp-filter" placeholder="搜菜名或食材，如：豆腐">' +
       '<div id="rp-list" style="margin-top:10px"></div>';
     openPanel("全部菜谱（" + all.length + " 道）", html);
     var f = document.getElementById("rp-filter");
+    var ak = document.getElementById("all-kids");
+    if (ak) ak.onclick = function () { allKidOnly = !allKidOnly; renderAllPanel(); };
     function fill() {
       var qq = (f.value || "").trim();
       var list = all.filter(function (r) {
+        if (allKidOnly && !kidsOk(r.name)) return false;
+        if (allKidOnly && allKidAge) {
+          var kk = KIDS[r.name];
+          if (!kk || (kk.ages || []).indexOf(allKidAge) < 0) return false;
+        }
         if (!qq) return true;
         if (r.name.indexOf(qq) >= 0) return true;
         var rq = reqOf(r);
@@ -1596,7 +2104,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       });
       document.getElementById("rp-list").innerHTML = list.length
         ? list.map(function (r) {
-            return '<div class="rpitem"><div class="rphead"><b>' + r.name + '</b>' + favBtnHtml(r.name) + '</div>' +
+            return '<div class="rpitem"><div class="rphead"><div class="rpt"><b>' + r.name + '</b>' + kidBadgesHtml(r) + '</div>' + favBtnHtml(r.name) + '</div>' +
               '<div class="tip">需要：' + reqOf(r).join("、") + '</div>' +
               '<div class="cardops"><span class="qwrap">' + dishControlsHtml(r.name) + '</span></div>' +
               '<details class="rpsteps"><summary>▾ 点开看做法 / 教程</summary>' +
@@ -1611,8 +2119,11 @@ if (typeof document !== "undefined" && document.getElementById) {
   document.getElementById("btn-favs").onclick = function () { renderFavsPanel(); };
   // ===== 菜单面板（默认显示当前时间该吃的那顿；其他日期/餐段列在后面；购物清单可选范围）=====
   var MEALS = [["breakfast", "早餐"], ["lunch", "午餐"], ["dinner", "晚餐"]];
+  var allKidOnly = false;
+  var allKidAge = null;
   var menuOpenPlan = null;
   var menuPendingPlan = null;
+  var menuKidOnly = false;
   function mealName(m) {
     for (var i = 0; i < MEALS.length; i++) { if (MEALS[i][0] === m) return MEALS[i][1]; }
     return m;
@@ -1639,13 +2150,13 @@ if (typeof document !== "undefined" && document.getElementById) {
       (f ? "取消收藏" : "收藏") + '">' + (f ? "♥" : "♡") + "</button>";
   }
   function favCardHtml(r) {
-    return '<div class="rpitem"><div class="rphead"><b>' + r.name + "</b>" + favBtnHtml(r.name) + "</div>" +
+    return '<div class="rpitem"><div class="rphead"><div class="rpt"><b>' + r.name + "</b>" + kidBadgesHtml(r) + "</div>" + favBtnHtml(r.name) + "</div>" +
       '<div class="tip">需要：' + reqOf(r).join("、") + "</div>" +
       '<div class="cardops"><span class="qwrap">' + dishControlsHtml(r.name) + "</span></div>" +
       '<details class="rpsteps"><summary>▾ 点开看做法 / 教程</summary>' +
       rpStepsHtml(r) + "</details></div>";
   }
-  var AV2BV = {"112980104646127":"BV1xKWcewEEG","113134337525472":"BV1oytPeiE8N","113163328688147":"BV1dytpeJELv","113170727308806":"BV1kobweCEqD","113254110073959":"BV1PA1dYEEKj","113269578663776":"BV1J32EY3Eu8","113327711723307":"BV1h5C2YwE6E","113368329361095":"BV1j6yDY9EvZ","113430035956127":"BV1WqD8YoEGs","113520045721102":"BV1o4UUYbEi3","113557693863201":"BV1dsBZYxEzh","113667265790651":"BV1Z6k7YoEwq","113683841683935":"BV1AHk1YyEH5","113776133215307":"BV1LzrTYREWd","113872233039003":"BV1JGfhYGE6h","113887147985567":"BV1orfRYzE8z","114028546365920":"BV1EyABeMEb3","114097853045105":"BV1M19iY4Eyb","114178064909561":"BV1NMXTYKE6M","114252371202902":"BV1GZZzYSErV","114387494898066":"BV1T3L8zHEgD","114393215930339":"BV1NzLgzhEkC","114484349763624":"BV1jKVZzrEzo","114850613239396":"BV1n2uvz3EvX","114874487144448":"BV19puUzPEvo","114947518436671":"BV1M682zqEgj","114957467261133":"BV13MhbzbEnv","115007580806135":"BV1TgbGzKEiQ","115177332678149":"BV1amHUzcE9E","115252779883152":"BV1y7JCzbEGW","115330340888105":"BV1WLxUzoEos","115343376784453":"BV1b9xrzmEij","115353074015981":"BV1zD4WzSEgC","115369918340176":"BV1RT4QzXEyD","115472209024475":"BV1Zz1GBVEvP","115545710010263":"BV1u4CKB3ESj","115547236733497":"BV1CWCTBwEMg","115569886109473":"BV1NQyuB1Ec1","115603390143312":"BV1ERUrBqE93","1156151913":"BV1PZ421T7Pw","115660466231386":"BV1Cj2vBHEY7","115694372919836":"BV1xymxBNEaB","115808256661317":"BV1RjvaBeECh","115839881708079":"BV1r5iWBoEr1","115902209069086":"BV16qkNBDEKB","115977102565065":"BV1Kf6FB5EuS","116254765489077":"BV1GZwkzhEkq","116327008180346":"BV1RG9VBFEU6","116368045247558":"BV1aiDjB8E8o","116451981663103":"BV1R3oaBWErZ","116518939593382":"BV1qwR6B1EYV","116575864627174":"BV12X5h6MEZu","116589152176246":"BV1bdLn6JEzu","116797843971796":"BV1ZYj16NEbL","116837555705228":"BV1nUKZ67E7H","116939024304967":"BV1zHKF6SEkC","116991167828247":"BV1dV3F6XEqP","117025494009776":"BV1jM3R61EYy","117098760113681":"BV1T1bk6CEdv","117164795236434":"BV1EShc62EYx","117172596769445":"BV1pqtA6XERG","117188367288314":"BV1R6tb61EnH","117232373860993":"BV1yib36EE6s","117359897483071":"BV13Yao6fEjS","117534078537748":"BV11Gxy6AEx8","117534632188706":"BV1KtxC6PE9u","117629373127190":"BV1CHsM64E4e","117636251786562":"BV1gzsm6EEGu","117796356757559":"BV1bNmDzZEhF","117800098078331":"BV1aKmRzCEvF","117808201533121":"BV1bKUizRExZ","117810550349530":"BV1APUzz9ECD","117816825086886":"BV1MPUpzSEiU","117818150355893":"BV1RVUWzhEJG","117818418798206":"BV1TUUpzUEAX","117819056330694":"BV1uUUsz4Eru","117822327883715":"BV1TUUoz2E7C","117822529274818":"BV1i8UozfEk3","117825062569370":"BV1V2SAzGEUo","117828988699108":"BV1QTU6zBEhJ","117829122662384":"BV1TJU6zaEMo","117829189764149":"BV1uVU6ziE5p","117829844273532":"BV1LNUkzDEFX","117833669285571":"BV1Y1USzvEz1","117835011458891":"BV1ofUDzyENg","1256006609":"BV1yJ4m1T7bh","1305949817":"BV1GM4m1U7Gv","1306011767":"BV1SM4m117gM","1456234357":"BV1Li421h74m","1601520274":"BV1S2421K7Fk","1650281686":"BV1K7421N7T6","1655854308":"BV15E421N7ja","1851080981":"BV11W421A7uG","1856465900":"BV1SW42197W7","1956038245":"BV1Py411B7jp","1956242500":"BV1xy411i7Mi","201359872":"BV1Yh411o7SA","202072003":"BV1Bh411R7Tz","202761530":"BV1Xa411c7Lo","209486527":"BV1zh411s7bn","214090433":"BV1Ba411J76r","230954759":"BV1e8411U7rF","243599030":"BV1nv411B78i","246103900":"BV1fv411x7LH","251904640":"BV1tY41147B8","252105957":"BV1mY411s7fb","254166795":"BV1QY411V7XQ","254610885":"BV1RY411g7i1","254965202":"BV1BY411n7ZN","256417626":"BV1HY411c72X","256607936":"BV1HY411w7h3","282877450":"BV1Wc411r7q8","285916498":"BV1Df4y127z7","291402839":"BV1Mf4y1b7ap","292325470":"BV1af4y137KB","294648579":"BV11F41187tw","29553260":"BV11W411R7Za","298128847":"BV1uF411g7E1","300352341":"BV1PF411F7Mm","300968289":"BV1CF411N7uF","306723521":"BV1bA411D7JP","307896917":"BV1hA411o7sh","311039646":"BV1iP411Z7qD","319825583":"BV1ww411X7a5","335774732":"BV1QR4y1p7Ac","336642570":"BV1MR4y1t79c","341910140":"BV1U94y1U7fk","343601459":"BV1o94y1Q7n9","346742140":"BV1FR4y197yx","348248509":"BV1iR4y1y7fr","350581990":"BV1WR4y1a7Yf","360283144":"BV1xX4y1p7DR","360583565":"BV1bX4y1H7mv","365228181":"BV1F94y157Ls","375656456":"BV1No4y117mA","381257250":"BV1NZ4y1o79N","383636016":"BV1oZ4y1C7GT","384472418":"BV1eZ4y1b7ZB","38971769":"BV1ut411C7DP","395169790":"BV1wo4y1a7RX","396564324":"BV1oo4y1s7LV","404388932":"BV1QV411G7GU","41408355":"BV1Et411h7H5","414698050":"BV19V411m7WJ","421320297":"BV1F3411k7TP","424301804":"BV1Z3411L7YL","430705066":"BV11G411u7uL","431433284":"BV1QG411E7f8","433364226":"BV15G411T7fa","436212748":"BV1aj411T7ck","44899632":"BV1Zb411t7rA","453507397":"BV1J5411B7Ed","453974828":"BV1h5411v7nT","457734001":"BV1E5411V7DY","459572741":"BV1K5411P7LY","461947854":"BV1RL411J7z8","464850708":"BV1TL411j7Bc","471354615":"BV1gT411j7xC","474476958":"BV19K411D76W","476640765":"BV1mK411q7e9","483154769":"BV1fT411h7WS","483679885":"BV1wT41167eG","488858387":"BV1UN411e7ZP","48931939":"BV1nb411M7yC","496818922":"BV1wK411h7jf","500129994":"BV1wK411P7TX","503245779":"BV1bN411Z77m","507004316":"BV1sg411A7jU","511693597":"BV12u41167xY","535475466":"BV1aM411Q7pk","541132782":"BV16i4y1G7ER","549273486":"BV1Uq4y1u7nk","54956814":"BV144411T7b8","55284078":"BV1x4411K7XJ","554325670":"BV11v4y1A72i","556938617":"BV1Gv4y1c7gK","558121998":"BV1Re4y1r7eo","569196892":"BV1Uv4y1G7ma","570920462":"BV1qz4y1a7DJ","57178543":"BV1tx41197VK","575641406":"BV1bz4y1T7PR","579609575":"BV1U64y1G7Sj","584575425":"BV1t64y1F7Kv","592501709":"BV1mq4y127iM","615596197":"BV11h4y177gv","620640287":"BV1k84y1Q7FF","627027868":"BV1ot4y1S7Hf","633017538":"BV1Db4y1271H","638159469":"BV16Y4y1e7Tb","641498336":"BV1sY4y147Yy","650396905":"BV1RY4y1o7XZ","655240426":"BV1aa4y1P7vD","667681094":"BV1na4y1x7we","671691480":"BV14U4y1W7sA","672735677":"BV1mU4y1b7Dq","676884731":"BV19U4y1K7mq","685982377":"BV1sU4y1B7MC","687024742":"BV19U4y1C7eJ","688270109":"BV1K24y1o7DG","688822037":"BV1e24y197U9","702787587":"BV1ym4y1u7Fq","712097091":"BV1WD4y1o7NQ","716862529":"BV17X4y1c7Kv","724085950":"BV1bS4y1r7jR","724499674":"BV1yS4y167Bt","725413210":"BV1xS4y117j8","726450315":"BV1jS4y1b7Yj","728386674":"BV1HS4y1J7W6","728786609":"BV1US4y147g4","729584919":"BV1FS4y1W7yp","731120291":"BV1yD4y1C7Qs","73374028":"BV1hE41117qo","733785151":"BV18D4y187y4","735376014":"BV1WD4y1H7Ye","74791877":"BV1zE411i7R1","762697266":"BV1c64y1Y7iT","769646077":"BV1yr4y1x7cs","77168632":"BV1tJ411X7ra","775659531":"BV1R14y1n7ap","79101459":"BV1eJ411C7Wm","805846990":"BV1W34y1U7Ji","806114744":"BV1d34y127ef","811975627":"BV1Q34y1j7Bp","813489952":"BV1V34y1J7pi","821938536":"BV1aG4y1P7s6","823246853":"BV1Dg4y1t7An","840637966":"BV1k54y1X7vB","842097670":"BV1R54y1C7X3","843603107":"BV1y54y1W7e4","845063724":"BV1C54y1b7dX","849262746":"BV15L4y1i7KB","855263831":"BV1cL4y1P7km","857614699":"BV1PV4y1p7JQ","860677203":"BV1iG4y197dY","861923299":"BV1FV4y1c77K","863267111":"BV11G4y1D7M9","870254076":"BV1QV4y1y7tx","878349337":"BV1NN4y1q7Z5","879178357":"BV1eN4y1H7VY","895202379":"BV1hP4y1M7sM","896586546":"BV1JA4y1f7zk","901047414":"BV1bN4y1P7Qx","901498553":"BV1TN4y1P7Pm","909899288":"BV1MM4y127Z3","932692415":"BV13M4y157Gj","935654645":"BV1HT4y117bQ","936386025":"BV1oT4y1Q7jd","937842381":"BV1NT4y1v7cM","938266495":"BV1QT4y1h7VC","946758082":"BV17W4y1K7PV","955766740":"BV1SW4y1f7Tc","962698604":"BV1GH4y1r7ik","968964582":"BV1Sp4y1i7q8","970029026":"BV1Tp4y1k7RJ","974806546":"BV1344y1y7b2","980943627":"BV1n44y1g7d9","982315217":"BV1ct4y1H7sh","982362729":"BV1st4y1H7MC","983305541":"BV1Vt4y147UP","986793015":"BV1ct4y1u7dn","991955033":"BV1ux4y1c71m","992293006":"BV1Vx4y1F7eW"};
+  var AV2BV = {"23194308":"BV1zp411f7eN","29553260":"BV11W411R7Za","38971769":"BV1ut411C7DP","41408355":"BV1Et411h7H5","44899632":"BV1Zb411t7rA","48931939":"BV1nb411M7yC","51427217":"BV1w4411i7Pw","54956814":"BV144411T7b8","55284078":"BV1x4411K7XJ","57178543":"BV1tx41197VK","73374028":"BV1hE41117qo","73670833":"BV1dE41187Rr","74791877":"BV1zE411i7R1","77168632":"BV1tJ411X7ra","79101459":"BV1eJ411C7Wm","201359872":"BV1Yh411o7SA","202072003":"BV1Bh411R7Tz","202761530":"BV1Xa411c7Lo","209486527":"BV1zh411s7bn","214090433":"BV1Ba411J76r","230954759":"BV1e8411U7rF","243599030":"BV1nv411B78i","246103900":"BV1fv411x7LH","251904640":"BV1tY41147B8","252105957":"BV1mY411s7fb","252647537":"BV1HY411p7tr","254166795":"BV1QY411V7XQ","254610885":"BV1RY411g7i1","254965202":"BV1BY411n7ZN","256417626":"BV1HY411c72X","256607936":"BV1HY411w7h3","279471176":"BV1Mc411U7Ru","282877450":"BV1Wc411r7q8","285916498":"BV1Df4y127z7","291402839":"BV1Mf4y1b7ap","292325470":"BV1af4y137KB","294648579":"BV11F41187tw","298128847":"BV1uF411g7E1","300352341":"BV1PF411F7Mm","300968289":"BV1CF411N7uF","306723521":"BV1bA411D7JP","307896917":"BV1hA411o7sh","311039646":"BV1iP411Z7qD","319825583":"BV1ww411X7a5","335774732":"BV1QR4y1p7Ac","336642570":"BV1MR4y1t79c","341910140":"BV1U94y1U7fk","343601459":"BV1o94y1Q7n9","346742140":"BV1FR4y197yx","348248509":"BV1iR4y1y7fr","350581990":"BV1WR4y1a7Yf","359167609":"BV1yX4y1j7sp","360283144":"BV1xX4y1p7DR","360583565":"BV1bX4y1H7mv","365228181":"BV1F94y157Ls","375656456":"BV1No4y117mA","381257250":"BV1NZ4y1o79N","381505851":"BV1hZ4y1R7mn","383636016":"BV1oZ4y1C7GT","384472418":"BV1eZ4y1b7ZB","395169790":"BV1wo4y1a7RX","396564324":"BV1oo4y1s7LV","404388932":"BV1QV411G7GU","414698050":"BV19V411m7WJ","421320297":"BV1F3411k7TP","424301804":"BV1Z3411L7YL","430705066":"BV11G411u7uL","431433284":"BV1QG411E7f8","433364226":"BV15G411T7fa","436212748":"BV1aj411T7ck","453507397":"BV1J5411B7Ed","453974828":"BV1h5411v7nT","457734001":"BV1E5411V7DY","459572741":"BV1K5411P7LY","461947854":"BV1RL411J7z8","464850708":"BV1TL411j7Bc","468373669":"BV1H5411m7sg","471354615":"BV1gT411j7xC","474476958":"BV19K411D76W","476640765":"BV1mK411q7e9","483154769":"BV1fT411h7WS","483679885":"BV1wT41167eG","488858387":"BV1UN411e7ZP","496818922":"BV1wK411h7jf","500129994":"BV1wK411P7TX","503245779":"BV1bN411Z77m","507004316":"BV1sg411A7jU","511693597":"BV12u41167xY","514722297":"BV1xg411r7Us","530562451":"BV1Mu41187Vh","535475466":"BV1aM411Q7pk","541132782":"BV16i4y1G7ER","549273486":"BV1Uq4y1u7nk","554325670":"BV11v4y1A72i","556938617":"BV1Gv4y1c7gK","558121998":"BV1Re4y1r7eo","563188071":"BV1yv4y1d7nZ","568480245":"BV1Gv4y1775C","569196892":"BV1Uv4y1G7ma","570920462":"BV1qz4y1a7DJ","575641406":"BV1bz4y1T7PR","579609575":"BV1U64y1G7Sj","584575425":"BV1t64y1F7Kv","592501709":"BV1mq4y127iM","615596197":"BV11h4y177gv","620640287":"BV1k84y1Q7FF","627027868":"BV1ot4y1S7Hf","633017538":"BV1Db4y1271H","638159469":"BV16Y4y1e7Tb","641498336":"BV1sY4y147Yy","650396905":"BV1RY4y1o7XZ","655240426":"BV1aa4y1P7vD","667681094":"BV1na4y1x7we","671691480":"BV14U4y1W7sA","672735677":"BV1mU4y1b7Dq","676884731":"BV19U4y1K7mq","685982377":"BV1sU4y1B7MC","687024742":"BV19U4y1C7eJ","688270109":"BV1K24y1o7DG","688822037":"BV1e24y197U9","702787587":"BV1ym4y1u7Fq","712097091":"BV1WD4y1o7NQ","716862529":"BV17X4y1c7Kv","724085950":"BV1bS4y1r7jR","724499674":"BV1yS4y167Bt","725413210":"BV1xS4y117j8","726450315":"BV1jS4y1b7Yj","728386674":"BV1HS4y1J7W6","728786609":"BV1US4y147g4","729584919":"BV1FS4y1W7yp","731120291":"BV1yD4y1C7Qs","733785151":"BV18D4y187y4","735376014":"BV1WD4y1H7Ye","762697266":"BV1c64y1Y7iT","764688018":"BV1Xr4y1S78y","769646077":"BV1yr4y1x7cs","775659531":"BV1R14y1n7ap","805846990":"BV1W34y1U7Ji","806114744":"BV1d34y127ef","811975627":"BV1Q34y1j7Bp","813489952":"BV1V34y1J7pi","821938536":"BV1aG4y1P7s6","823246853":"BV1Dg4y1t7An","840637966":"BV1k54y1X7vB","842097670":"BV1R54y1C7X3","843603107":"BV1y54y1W7e4","845063724":"BV1C54y1b7dX","849262746":"BV15L4y1i7KB","849454742":"BV1mL4y1p7aL","850834861":"BV1gL4y1t7oj","855263831":"BV1cL4y1P7km","857614699":"BV1PV4y1p7JQ","860677203":"BV1iG4y197dY","861923299":"BV1FV4y1c77K","863267111":"BV11G4y1D7M9","870254076":"BV1QV4y1y7tx","878349337":"BV1NN4y1q7Z5","879178357":"BV1eN4y1H7VY","895202379":"BV1hP4y1M7sM","896586546":"BV1JA4y1f7zk","901047414":"BV1bN4y1P7Qx","901498553":"BV1TN4y1P7Pm","909899288":"BV1MM4y127Z3","932692415":"BV13M4y157Gj","935654645":"BV1HT4y117bQ","936386025":"BV1oT4y1Q7jd","937842381":"BV1NT4y1v7cM","938266495":"BV1QT4y1h7VC","946758082":"BV17W4y1K7PV","955766740":"BV1SW4y1f7Tc","962698604":"BV1GH4y1r7ik","968964582":"BV1Sp4y1i7q8","970029026":"BV1Tp4y1k7RJ","974806546":"BV1344y1y7b2","980943627":"BV1n44y1g7d9","982315217":"BV1ct4y1H7sh","982362729":"BV1st4y1H7MC","983305541":"BV1Vt4y147UP","986793015":"BV1ct4y1u7dn","989430321":"BV1D44y1R7yF","991955033":"BV1ux4y1c71m","992293006":"BV1Vx4y1F7eW","1156151913":"BV1PZ421T7Pw","1256006609":"BV1yJ4m1T7bh","1305949817":"BV1GM4m1U7Gv","1306011767":"BV1SM4m117gM","1456234357":"BV1Li421h74m","1601520274":"BV1S2421K7Fk","1650281686":"BV1K7421N7T6","1655854308":"BV15E421N7ja","1851080981":"BV11W421A7uG","1856465900":"BV1SW42197W7","1956038245":"BV1Py411B7jp","1956242500":"BV1xy411i7Mi","112980104646127":"BV1xKWcewEEG","113134337525472":"BV1oytPeiE8N","113163328688147":"BV1dytpeJELv","113170727308806":"BV1kobweCEqD","113254110073959":"BV1PA1dYEEKj","113269578663776":"BV1J32EY3Eu8","113327711723307":"BV1h5C2YwE6E","113368329361095":"BV1j6yDY9EvZ","113430035956127":"BV1WqD8YoEGs","113520045721102":"BV1o4UUYbEi3","113557693863201":"BV1dsBZYxEzh","113667265790651":"BV1Z6k7YoEwq","113683841683935":"BV1AHk1YyEH5","113776133215307":"BV1LzrTYREWd","113872233039003":"BV1JGfhYGE6h","113887147985567":"BV1orfRYzE8z","114028546365920":"BV1EyABeMEb3","114097853045105":"BV1M19iY4Eyb","114178064909561":"BV1NMXTYKE6M","114252371202902":"BV1GZZzYSErV","114387494898066":"BV1T3L8zHEgD","114393215930339":"BV1NzLgzhEkC","114484349763624":"BV1jKVZzrEzo","114850613239396":"BV1n2uvz3EvX","114874487144448":"BV19puUzPEvo","114947518436671":"BV1M682zqEgj","114957467261133":"BV13MhbzbEnv","115007580806135":"BV1TgbGzKEiQ","115177332678149":"BV1amHUzcE9E","115252779883152":"BV1y7JCzbEGW","115330340888105":"BV1WLxUzoEos","115343376784453":"BV1b9xrzmEij","115353074015981":"BV1zD4WzSEgC","115369918340176":"BV1RT4QzXEyD","115472209024475":"BV1Zz1GBVEvP","115545710010263":"BV1u4CKB3ESj","115547236733497":"BV1CWCTBwEMg","115569886109473":"BV1NQyuB1Ec1","115603390143312":"BV1ERUrBqE93","115660466231386":"BV1Cj2vBHEY7","115694372919836":"BV1xymxBNEaB","115808256661317":"BV1RjvaBeECh","115839881708079":"BV1r5iWBoEr1","115902209069086":"BV16qkNBDEKB","115977102565065":"BV1Kf6FB5EuS","116254765489077":"BV1GZwkzhEkq","116327008180346":"BV1RG9VBFEU6","116368045247558":"BV1aiDjB8E8o","116451981663103":"BV1R3oaBWErZ","116518939593382":"BV1qwR6B1EYV","116575864627174":"BV12X5h6MEZu","116589152176246":"BV1bdLn6JEzu","116797843971796":"BV1ZYj16NEbL","116837555705228":"BV1nUKZ67E7H","116939024304967":"BV1zHKF6SEkC","116991167828247":"BV1dV3F6XEqP","117025494009776":"BV1jM3R61EYy","117098760113681":"BV1T1bk6CEdv","117164795236434":"BV1EShc62EYx","117172596769445":"BV1pqtA6XERG","117188367288314":"BV1R6tb61EnH","117232373860993":"BV1yib36EE6s","117359897483071":"BV13Yao6fEjS","117534078537748":"BV11Gxy6AEx8","117534632188706":"BV1KtxC6PE9u","117629373127190":"BV1CHsM64E4e","117636251786562":"BV1gzsm6EEGu","117796356757559":"BV1bNmDzZEhF","117800098078331":"BV1aKmRzCEvF","117808201533121":"BV1bKUizRExZ","117810550349530":"BV1APUzz9ECD","117816825086886":"BV1MPUpzSEiU","117818150355893":"BV1RVUWzhEJG","117818418798206":"BV1TUUpzUEAX","117819056330694":"BV1uUUsz4Eru","117822327883715":"BV1TUUoz2E7C","117822529274818":"BV1i8UozfEk3","117825062569370":"BV1V2SAzGEUo","117828988699108":"BV1QTU6zBEhJ","117829122662384":"BV1TJU6zaEMo","117829189764149":"BV1uVU6ziE5p","117829844273532":"BV1LNUkzDEFX","117833669285571":"BV1Y1USzvEz1","117835011458891":"BV1ofUDzyENg","114047789960417":"BV1qEPue4E9E","114053510859891":"BV1d2ASevEzn","114772901168879":"BV1asgCzHEqr","115134366291980":"BV1r9aPzyEMU","113711909962138":"BV1ZFCAYQEqu","117847191717947":"BV1yRSMz3ETd","116136251297981":"BV1hmA6zWEwv","113062833030319":"BV1YvHeeYEkC","114240056725594":"BV136oRYWEPB","117846201866573":"BV1iMSTz9Eo9","117856838687055":"BV1to25zWETC","117834810265618":"BV1b7UQzYEy3","117835800121801":"BV1roUXzREPQ","117847695034305":"BV1jdS3zMEQK","117851419581776":"BV1JZSLzpEXc","117839340115999":"BV1DYSszhE1Z","117829290499970":"BV15SUkzSELt","117838182358429":"BV1AySpzLEaG","117836286527954":"BV1bRUQzTEC2","117857526486981":"BV1KP27z4E4Q","117816640477410":"BV1XoUHzWENA","117847577599371":"BV1WrS3zmEms","117857895584005":"BV1Ji2jz1Evm"};
   function biliEmbed(u) {
     var t = String(u || "");
     var m = t.match(/\/video\/(av(\d+))/);
@@ -1654,16 +2165,98 @@ if (typeof document !== "undefined" && document.getElementById) {
     if (m) return "https://player.bilibili.com/player.html?bvid=" + m[1] + "&page=1";
     return t;
   }
+  function openVideoOverlay(url) {
+    var box = document.getElementById("vbox");
+    var fr = document.getElementById("vframe");
+    fr.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "autoplay=1&high_quality=1";
+    box.className = "open";
+    var hint = box.querySelector(".vhint");
+    var bv = bvidOf(url);
+    OVERLAY_BV = bv;
+    if (hint) {
+      hint.textContent = "B 站内嵌视频，看完点返回";
+      if (bv) fetchOwner(bv, function (nm) { hint.textContent = "视频来源：B 站 UP主 " + nm + " · 看完点返回"; });
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var a = t && t.closest ? (t.closest('a[href*="player.bilibili.com"]') ||
+      t.closest('a[href*="bilibili.com/video/"]') || t.closest('a[href*="b23.tv"]')) : null;
+    if (!a) return;
+    e.preventDefault();
+    var href = a.getAttribute("href") || "";
+    var mAv = href.match(/\/video\/av(\d+)/);
+    if (mAv && !AV2BV[mAv[1]]) {
+      fetch("https://api.bilibili.com/x/web-interface/view?aid=" + mAv[1])
+        .then(function (r) { return r0(r); })
+        .then(function (j) {
+          var nb = j && j.data && j.data.bvid;
+          if (nb) { AV2BV[mAv[1]] = nb; openVideoOverlay("https://player.bilibili.com/player.html?bvid=" + nb + "&page=1"); }
+          else openVideoOverlay(toPlayerHref(href));
+        })
+        .catch(function () { openVideoOverlay(toPlayerHref(href)); });
+      return;
+    }
+    openVideoOverlay(toPlayerHref(href));
+  });
+  document.getElementById("vclose").onclick = function () {
+    document.getElementById("vbox").className = "";
+    document.getElementById("vframe").src = "about:blank";
+  };
+  document.getElementById("vbili").onclick = function () {
+    if (!OVERLAY_BV) return;
+    var url = "https://www.bilibili.com/video/" + OVERLAY_BV;
+    var w = null;
+    try { w = window.open(url, "_blank"); } catch (e) {}
+    if (!w) { window.location.href = url; }
+  };
+  // ===== 视频来源署名：按 BV 号向 B 站接口取 UP 主名，填进 .owner 占位 =====
+  function bvidOf(u) { var m = String(u || "").match(/bvid=(BV\w+)/); return m ? m[1] : ""; }
+  function toPlayerHref(h) {
+    var m = String(h || "").match(/\/video\/av(\d+)/);
+    if (m && AV2BV[m[1]]) return "https://player.bilibili.com/player.html?bvid=" + AV2BV[m[1]] + "&page=1";
+    return h;
+  }
+  var OWNER_CACHE = {};
+  var OVERLAY_BV = "";
+  function fetchOwner(bv, cb) {
+    if (!bv) return;
+    if (OWNER_CACHE[bv]) { cb(OWNER_CACHE[bv]); return; }
+    fetch("https://api.bilibili.com/x/web-interface/view?bvid=" + bv)
+      .then(function (r) { return r0(r); })
+      .then(function (j) {
+        var nm = j && j.data && j.data.owner && j.data.owner && j.data.owner.name ? j.data.owner.name : "";
+        if (nm) { OWNER_CACHE[bv] = nm; cb(nm); }
+      })
+      .catch(function () {});
+  }
+  function r0(resp) { return r1(resp); }
+  function r1(resp) { return resp.json(); }
+  function fillOwners(root) {
+    var rootEl = root || document;
+    if (!rootEl.querySelectorAll) return;
+    var els = rootEl.querySelectorAll(".owner[data-bvid]");
+    for (var i = 0; els.length > i; i++) {
+      (function (el) {
+        var bv = el.getAttribute("data-bvid");
+        if (!bv || el.textContent) return;
+        fetchOwner(bv, function (nm) { el.textContent = "· UP主 " + nm; });
+      })(els[i]);
+    }
+  }
   function rpStepsHtml(r) {
     var v = "";
     if (r.video && r.video.u) {
-      v += '<div class="tip" style="margin-top:6px">📺 <a href="' + biliEmbed(r.video.u) +
-        '" target="_blank">看教程视频（' + (r.video.p === "bili" ? "B 站" : "抖音") + '）</a></div>';
+      var ev3 = biliEmbed(r.video.u);
+      v += '<div class="tip" style="margin-top:6px">📺 <a href="' + ev3 +
+        '" target="_blank">看教程视频（' + (r.video.p === "bili" ? "B 站" : "抖音") +
+        '<span class="owner" data-bvid="' + bvidOf(ev3) + '"></span>）</a></div>';
     }
     (r.alts || []).forEach(function (a) {
       if (a && a.u) {
-        v += '<div class="tip" style="margin-top:6px">📺 <a href="' + biliEmbed(a.u) +
-          '" target="_blank">' + (a.label || "换一种做法") + '教程</a></div>';
+        var av3 = biliEmbed(a.u);
+        v += '<div class="tip" style="margin-top:6px">📺 <a href="' + av3 +
+          '" target="_blank">' + (a.label || "换一种做法") + '教程<span class="owner" data-bvid="' + bvidOf(av3) + '"></span></a></div>';
       }
     });
     if (r.steps && r.steps.length) {
@@ -1679,15 +2272,25 @@ if (typeof document !== "undefined" && document.getElementById) {
     });
     return v;
   }
+  var favsKidOnly = false;
   function renderFavsPanel() {
     var all = allRecipes(STORE);
     var byName = {};
     all.forEach(function (r) { if (!byName[r.name]) byName[r.name] = r; });
     var names = favList().filter(function (nm) { return !!byName[nm]; });
-    var html = names.length
+    if (favsKidOnly) names = names.filter(function (nm) { return kidsOk(nm); });
+    var html = '<div class="filterbar"><button type="button" id="favs-kids" class="kchip' + (favsKidOnly ? " on" : "") + '">只看儿童餐</button></div>' +
+      (names.length
       ? names.map(function (nm) { return favCardHtml(byName[nm]); }).join("")
-      : '<div class="tip">还没有收藏。在搜索结果或全部菜谱里点 ♡ 收藏。</div>';
+      : '<div class="emptybox"><div class="emptyico">♡</div>' +
+        '<div class="emptyt">还没有收藏</div>' +
+        '<div class="emptys">遇到喜欢的菜谱，点右上角的心形就能存到这里。<br>收藏只保存在本机。</div>' +
+        '<button class="main" id="fav-go" type="button" style="flex:none;margin-top:16px;padding:12px 24px">去找菜</button></div>');
     openPanel("收藏（" + names.length + " 道）", html);
+    var fk = document.getElementById("favs-kids");
+    if (fk) fk.onclick = function () { favsKidOnly = !favsKidOnly; renderFavsPanel(); };
+    var favGo = document.getElementById("fav-go");
+    if (favGo) favGo.onclick = function () { closePanel(); try { $input.focus(); } catch (e) {} };
   }
   function dishControlsHtml(nm) {
     var entries = loadMenu(STORE).filter(function (it) { return it.recipe === nm; });
@@ -1731,12 +2334,14 @@ if (typeof document !== "undefined" && document.getElementById) {
     var curMeal = mealForHour(now.getHours());
     var byPlan = {};
     loadMenu(STORE).forEach(function (it, i) {
+      if (menuKidOnly && !kidsOk(it.recipe)) return;
       var meal = (it.meal === "breakfast" || it.meal === "dinner") ? it.meal : "lunch";
       var k = planKey(it.date, meal);
       (byPlan[k] = byPlan[k] || []).push({ it: it, i: i });
     });
     var plans = allPlans(STORE);
-    var html = '<div class="nowbar">现在：' + today + ' ' + weekdayLabel(today) + ' · ' + mealName(curMeal) + '时间</div>';
+    var html = '<div class="nowbar">现在：' + today + ' ' + weekdayLabel(today) + ' · ' + mealName(curMeal) + '时间</div>' +
+      '<div class="filterbar"><button type="button" id="menu-kids" class="kchip' + (menuKidOnly ? " on" : "") + '">只看儿童餐</button></div>';
     html += '<div class="menu-addrow"><input type="date" id="plan-date" value="' + today + '">' +
       '<select id="plan-meal">' + MEALS.map(function (mm) {
         return '<option value="' + mm[0] + '"' + (mm[0] === curMeal ? ' selected' : '') + '>' + mm[1] + '</option>';
@@ -1765,6 +2370,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     html += '<div class="btns" style="margin-top:12px"><button class="main" id="menu-shop">汇总购物清单</button>' +
       '<button class="ghost" id="menu-clear">清空菜单</button></div>';
     openPanel("我的菜单", html);
+    var mk = document.getElementById("menu-kids");
+    if (mk) mk.onclick = function () { menuKidOnly = !menuKidOnly; renderMenuPanel(); };
     document.getElementById("plan-create").onclick = function () {
       var d = document.getElementById("plan-date").value || today;
       var m = document.getElementById("plan-meal").value || curMeal;
@@ -1873,6 +2480,8 @@ if (typeof document !== "undefined" && document.getElementById) {
   $panel.addEventListener("click", function (e) {
     var t = e.target;
     if (handlePickClick(t)) return;
+    var ka = t.getAttribute ? t.getAttribute("data-kage") : null;
+    if (ka) { allKidAge = (allKidAge === ka ? null : ka); renderAllPanel(); return; }
     var di = t.getAttribute ? t.getAttribute("data-delmenu") : null;
     if (di) {
       removeFromMenu(STORE, parseInt(di, 10));
@@ -1923,6 +2532,71 @@ if (typeof document !== "undefined" && document.getElementById) {
       STORE.removeItem(oldKey);
     }
   } catch (e) {}
+  // ===== v0.13.0 频道切换 / 儿童筛选 / 埋点绑定 =====
+  function buildKidFilters() {
+    var agesBox = document.getElementById("kid-ages");
+    var exclBox = document.getElementById("kid-excl");
+    if (!agesBox || !exclBox) return;
+    agesBox.innerHTML = ["baby", "toddler", "preschool", "school"].map(function (a) {
+      return '<button type="button" class="kchip' + (KIDS_STATE.age === a ? " on" : "") + '" data-age="' + a + '">' + KID_AGE_LABELS[a] + '</button>';
+    }).join("");
+    exclBox.innerHTML = Object.keys(ALLERGEN_NAMES).map(function (c) {
+      var on = KIDS_STATE.excl.indexOf(ALLERGEN_NAMES[c]) >= 0;
+      return '<button type="button" class="kchip' + (on ? " on" : "") + '" data-excl="' + ALLERGEN_NAMES[c] + '">不含' + ALLERGEN_NAMES[c] + '</button>';
+    }).join("");
+    var note = document.getElementById("kid-note");
+    if (note) note.textContent = "只展示已核对的儿童餐（共 " + childrenPool(STORE, null, []).length + " 道）；没有合适结果时不自动放宽年龄和过敏原条件。";
+  }
+  var $chanbar = document.getElementById("chanbar");
+  if ($chanbar) $chanbar.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(".chan") : null;
+    if (!b) return;
+    var ch = b.getAttribute("data-chan");
+    if (ch === CHANNEL) return;
+    CHANNEL = ch; saveChannel();
+    if (CHANNEL === "kids") kstat("kids_channel_enter");
+    applyChannelUI(); buildKidFilters();
+    render(parseInput($input.value));
+  });
+  var $kidbar = document.getElementById("kidbar");
+  if ($kidbar) $kidbar.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(".kchip") : null;
+    if (!b) return;
+    var a = b.getAttribute("data-age");
+    if (a) {
+      KIDS_STATE.age = a; saveKidsState(); kstat("kids_age_select");
+      buildKidFilters(); render(parseInput($input.value));
+      return;
+    }
+    var ex = b.getAttribute("data-excl");
+    if (ex) {
+      var ix = KIDS_STATE.excl.indexOf(ex);
+      if (ix >= 0) KIDS_STATE.excl.splice(ix, 1); else KIDS_STATE.excl.push(ex);
+      saveKidsState(); kstat("kids_filter_change");
+      buildKidFilters(); render(parseInput($input.value));
+    }
+  });
+  (function () {
+    var ft = document.querySelector("footer");
+    if (!ft) return;
+    var tm = null;
+    function start() {
+      tm = setTimeout(function () {
+        var ks = {};
+        try { var raw = window.localStorage.getItem(KSTATS_KEY); if (raw) ks = JSON.parse(raw) || {}; } catch (e) {}
+        var rows = Object.keys(ks).map(function (k) {
+          return '<div class="ingrow"><span>' + k + '</span><b>' + ks[k] + '</b></div>';
+        }).join("");
+        openPanel("儿童餐数据（本机）", '<div class="tip">事件计数，仅存本机。</div>' + (rows || '<div class="tip">暂无计数</div>'));
+      }, 600);
+    }
+    function cancel() { if (tm) { clearTimeout(tm); tm = null; } }
+    ft.addEventListener("touchstart", start); ft.addEventListener("touchend", cancel);
+    ft.addEventListener("mousedown", start); ft.addEventListener("mouseup", cancel);
+  })();
+  applyChannelUI();
+  buildKidFilters();
+  render(parseInput($input.value), true);
   updatePendingBar();
 }
 </script>
